@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01 17:20",
+ "updated": "2026-12-01 23:48",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,34 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "【129週年校慶】「園遊會」相關地圖（攤位平面圖、資收位置圖、廁所位置圖）",
+   "date": "2026-12-01 22:48",
+   "dept": "訓育組",
+   "url": "https://www.csghs.tp.edu.tw/news/%e3%80%90129%e9%80%b1%e5%b9%b4%e6%a0%a1%e6%85%b6%e3%80%91%e3%80%8c%e5%9c%92%e9%81%8a%e6%9c%83%e3%80%8d%e7%9b%b8%e9%97%9c%e5%9c%b0%e5%9c%96%ef%bc%88%e6%94%a4%e4%bd%8d%e5%b9%b3%e9%9d%a2%e5%9c%96/",
+   "source": "最新消息",
+   "categories": [
+    "學務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "1.攤位平面圖\n2.資收位置圖\n3.廁所位置圖",
+   "image": "https://www.csghs.tp.edu.tw/wp-content/uploads/doc/zs235/01 129校慶攤位平面圖-公告用.jpg"
+  },
+  {
+   "title": "【129週年校慶】當日活動流程表",
+   "date": "2026-12-01 22:41",
+   "dept": "訓育組",
+   "url": "https://www.csghs.tp.edu.tw/news/%e3%80%90129%e9%80%b1%e5%b9%b4%e6%a0%a1%e6%85%b6%e3%80%91%e7%95%b6%e6%97%a5%e6%b4%bb%e5%8b%95%e6%b5%81%e7%a8%8b%e8%a1%a8/",
+   "source": "最新消息",
+   "categories": [
+    "學務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "129週年校慶-當日活動流程表(公告)\n129週年校慶-當日活動流程表(公告)\n檔案名稱檔案大小檔案格式下載\n129週年校慶-當日活動流程表(公告).pdf220.45 KB新視窗開啟檔案\n關閉視窗\n129週年校慶-當日活動流程表(公告).pdf\n(點擊下載檔案)\n129週年校慶-當日活動流程表(公告)",
+   "image": "https://www.csghs.tp.edu.tw/wp-content/themes/csghs2402/images/icon/pdf.png"
+  },
   {
    "title": "【高三升學】嶺東科技大學116學年度原住民專班單獨招生訊息",
    "date": "2026-12-01 16:25",
@@ -145,7 +173,7 @@
    "date": "2026-11-30 17:06",
    "dept": "教官室",
    "url": "https://www.csghs.tp.edu.tw/news/%e6%a0%a1%e5%9c%92%e9%81%ba%e5%a4%b1%e7%89%a9115%e5%b9%b411%e6%9c%88%e4%bb%bd%e9%81%ba%e5%a4%b1%e7%89%a9%e5%85%ac%e5%91%8a/",
-   "source": "最新消息",
+   "source": "學生專區",
    "categories": [],
    "topics": [],
    "for_students": true,
