@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05 11:45",
+ "updated": "2026-12-05 14:43",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,21 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "【128周年校慶園遊會】高一、高二競賽結果公告115.12.5",
+   "date": "2026-12-05 13:55",
+   "dept": "",
+   "url": "https://www.ck.tp.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/IXZld9j7619/6b13a7ccafdf75aa73cd3b04?vector=private&static=false",
+   "source": "最新消息",
+   "categories": [
+    "學務",
+    "比賽"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "「紅樓大觀創意校園園遊會競賽」\n（一）最佳創意獎：\n1年11班「翊峰情書♥」、2年18班「惡霸賭一把」\n（二）最佳團隊精神獎：\n1年12班「重生之我成為了男僕」、2年6班「愛文芒果醬」\n（三）最佳人氣獎：\n1年19班「119奶蛙救護車」、2年12班「餓一餓，來拾貳」\n請以上班級派代表於 今日14:30 至典禮台前集合！\n恭喜以上得獎班級！",
+   "image": ""
+  },
   {
    "title": "教育部國民及學前教育署第9屆青少年諮詢會青少年代表遴選",
    "date": "2026-12-05 11:11",
@@ -3895,18 +3910,6 @@
    "for_students": false,
    "content": "",
    "image": "https://www.ck.tp.edu.tw/uploads/1783387048523JyfFfc8Y.png"
-  },
-  {
-   "title": "【恭賀】本校家長會志工隊大隊長楊育敏 榮獲115年度臺北市杏壇芬芳獎",
-   "date": "2026-07-09 11:45",
-   "dept": "",
-   "url": "https://www.ck.tp.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/KG5mY0d9355/6a4c55282fe90808c88e7e86?vector=private&static=false",
-   "source": "重要公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": "https://www.ck.tp.edu.tw/uploads/1783387402156qDaRd9tT.png"
   }
  ]
 }
