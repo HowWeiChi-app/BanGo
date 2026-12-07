@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 12:00",
+ "updated": "2026-12-07 14:40",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,18 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "115年新購電子書，圖書館邀請您一起「拿起手機，閱讀全世界」!",
+   "date": "2026-12-07 14:16",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRtcEplVTVxUlRKT2FsVTk2bGthT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "因應數位時代的閱讀習慣與手機使用趨勢，為利教師數位教學及同學自主學習之用，資訊室辦理數位內容教學軟體採購，新增電子書840冊，圖書館以「拿起手機，閱讀全世界」（Your Phone. Your World of Books.）為主題，推動校園電子書閱讀計畫。\n特別精選電子書籍，製作結合書籍封面、內容簡介及QR Code的閱讀推廣海報，廣布於校園走廊、樓梯間、穿堂及師生經常活動的場域，讓您能隨時隨地透過手機掃碼，即可進入電子書借書及閱讀頁面，借閱期滿系統自動還書，簡單又方便。\n打破傳統圖書館的空間限制，將校園各個角落轉化為微型閱讀據點，打造「沒有圍牆的圖書館」（Library Without Walls），實踐「讓閱讀走出圖書館，讓圖書館走進學生的日常」的理念，營造處處可閱讀、時時能學習的附中校園文化。",
+   "image": ""
+  },
   {
    "title": "【校外獎學金】115學年度第1學期：健鼎關懷高中生獎學金",
    "date": "2026-12-07 11:00",
@@ -3842,18 +3854,6 @@
    "for_students": true,
    "content": "圖書館暑假期間開放時間調整如下，\n為配合暑期師生作息，\n借書原訂於暑假期間到期者，均延長至8/30到期，\n歡迎師生到館借書，與好書共度炎炎夏日！\n注意事項：\n1.借還書於閉館前30分鐘停止受理\n2.暑假期間入校請配合校方規定",
    "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N171953553202801.png"
-  },
-  {
-   "title": "113學年度暑假(7-8月)行事曆",
-   "date": "2024-06-26 14:46",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRtcFJlVTFVWnpKT2VtYzl4MGtlTlJUUjY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
   }
  ]
 }
