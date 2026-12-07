@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 10:54",
+ "updated": "2026-12-07 12:00",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,20 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "【校外獎學金】115學年度第1學期：健鼎關懷高中生獎學金",
+   "date": "2026-12-07 11:00",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcE5NRTlFVFRST2Frazk1VmthT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [
+    "獎學金"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "一、申請日期：即日起至115年12月26日止。\n二、申請文件，請一律送至本校衛生組，由本校統一辦理，逾期不候。\n三、請詳細閱讀相關辦法。",
+   "image": ""
+  },
   {
    "title": "轉知 2027成大電機系體驗營",
    "date": "2026-12-07 10:27",
@@ -3840,18 +3854,6 @@
    "for_students": true,
    "content": "",
    "image": ""
-  },
-  {
-   "title": "附圖一樓閱覽室開放時間表(6/17-6/28)",
-   "date": "2024-06-17 08:28",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUlJNazFFVFRCTlJHYzl3Y0dWT1JUUjY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "附圖第一及第二閱覽室6/17-6/28開放時間如下，\n為因應期中考前自修需求，\n6/17-6/21、6/24-6/26夜自習時段加開第二閱覽室，\n請先完成線上劃位後再入座使用。\n※附圖一樓閱覽室使用須知：\n1.夜自習時段(16:00-21:00)需先線上劃位，座位限當日登記。\n2.館內禁止飲食，請勿攜帶開水以外飲料入內。\n3.開放時間如有更動調整，以本館最新公告為準。",
-   "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N171858407053995.png"
   }
  ]
 }
