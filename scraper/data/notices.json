@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 16:22",
+ "updated": "2026-12-08 09:59",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,18 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "116年度「外交小尖兵—世界領航營」實施計畫",
+   "date": "2026-12-08 09:14",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcEpNVTlVVlhkTlJHczk1dG1hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "116年度「外交小尖兵—世界領航營」實施計畫、輔導教師遴選實施計畫及本活動線上說明會相關資訊",
+   "image": ""
+  },
   {
    "title": "115年12月13日-愛校服務(週輔)暨改過銷過名單",
    "date": "2026-12-07 16:12",
@@ -3841,20 +3853,6 @@
    "topics": [],
    "for_students": true,
    "content": "113學年度第1學期圖書館行事曆",
-   "image": ""
-  },
-  {
-   "title": "113學年度第1學期行事曆",
-   "date": "2024-10-09 16:42",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcEplVTE2VVhkUFZFRTkzMUVSTkJUUzY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [
-    "考試"
-   ],
-   "for_students": true,
-   "content": "原本:\n11/10北市資訊學科能力競賽(暫)(教)\n修改日期:\n11/3北市資訊學科能力競賽(暫)(教)\n原本:\n9/13外交小尖兵校內徵選(教)\n修改日期:\n9/20外交小尖兵校內徵選(教)\n原本:\n9/30膳食委員會(學)\n修改日期:\n10/4膳食委員會(學)\n原本:\n11/6 高中多元入學會議(教)\n修改日期:\n11/11 高中多元入學會議(教)\n原本:\n11/7 繁星暨臺大希望入學與特殊選才校內推薦作業會議(教)\n修改日期:\n11/1 繁星暨臺大希望入學與特殊選才校內推薦作業會議(教)\n原本:\n11/5 藍天大使面試(圖)\n修改日期:\n11/1 藍天大使面試(圖)",
    "image": ""
   }
  ]
