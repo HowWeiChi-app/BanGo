@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08 09:59",
+ "updated": "2026-12-08 10:53",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,84 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "國立臺北科技大學電子工程系與至盛科技有限公司訂於116年1月26日共同辦理「用AI解放您的程式 用AI創造您的未來 OpenVINO Edge AI Agent 實作研討會」教師研習營",
+   "date": "2026-12-08 10:19",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcE5kMDE2YXpKTmFrMDl5c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "檢送國立臺北藝術大學藝術社會實踐暨推廣教育中心辦理「2027寒假藝術推廣教育工作坊」宣傳電子檔",
+   "date": "2026-12-08 10:17",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcEZOVTlFYTNsUFJHczl5c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "社團法人台灣雲端教育發展協會辦理「高中數學能力檢測」教師研習一案",
+   "date": "2026-12-08 10:15",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUm5NazE2UlROUFJFVTl5c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "學務"
+   ],
+   "topics": [],
+   "for_students": false,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "亞洲大學辦理「2026AI時代創新教與學研討會」，探討人工智慧時代教育之課程治理與品保、教學創新及評量改革",
+   "date": "2026-12-08 10:14",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUk5lVTFVV1RGT2VrVTl5c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "國立中央大學天文所訂於116年1月26日至同年月28日辦理「2027高中教師研習營_中大場」",
+   "date": "2026-12-08 10:12",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQwUnJNazlVU1RKTmVsazl4c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "財團法人遠哲科學教育基金會辦理「看見分子相遇的奇妙」特展－科學探索與創新學習計畫，提供免費科學教育體驗課程",
+   "date": "2026-12-08 10:10",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucFZlRTU2UVRKT2FsVTl4c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
   {
    "title": "116年度「外交小尖兵—世界領航營」實施計畫",
    "date": "2026-12-08 09:14",
@@ -3779,80 +3857,6 @@
    "topics": [],
    "for_students": true,
    "content": "更改前\n7/11-7/14高一、二重補修報名及繳費\n更改後\n7/12-7/14高一、二重補修報名及繳費",
-   "image": ""
-  },
-  {
-   "title": "圖書館一樓閱覽室開放時間調整公告",
-   "date": "2025-03-17 08:29",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQxUm5lRTFxVFhwUFJHczkzTkdWTmxYVTY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "圖書館本學期自3/17起開放夜自習，請先完成線上劃位後再入座使用。\n為因應期中考前自修需求，3/17-3/21、3/24-3/25夜自習時段加開第二閱覽室。\n開放時間後續如有更動調整，以本館最新公告為準。\n※圖書館一樓閱覽室使用須知：\n1.夜自習時段(16:00-21:00)需先線上劃位，座位限當日登記。\n2.夜自習簽到時間:16:00-18:30，簽退時間:18:45後。未簽到者無法簽退。\n若需較早離開而無法簽退，可事先告知館方人員。\n3.館內禁止飲食，請勿攜帶開水以外飲料及食物入內。",
-   "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N174217133535666.png"
-  },
-  {
-   "title": "113學年度第2學期圖書館行事曆",
-   "date": "2025-02-07 08:58",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucFpNRTVVU1ROTmVtTTkxY0dSUFJUVDY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "113學年度第2學期圖書館行事曆",
-   "image": ""
-  },
-  {
-   "title": "113學年度第2學期行事曆",
-   "date": "2025-01-17 12:09",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRrUlZlVTU2U1RKTlJFMDkwTUdSTk5UVDY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [
-    "考試"
-   ],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "附圖一樓閱覽室開放時間表(12/30-1/17)",
-   "date": "2025-01-06 08:22",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucFZNVTFxWjNkT2FsVTl5VUVWT0ZUVDY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "附圖第一及第二閱覽室12/30-1/17開放時間如下，\n為因應期末考前自修需求，\n1/6-1/10、1/13-1/15夜自習時段加開第二閱覽室，\n請先完成線上劃位後再入座使用。\n※附圖一樓閱覽室使用須知：\n1.夜自習時段(16:00-21:00)需先線上劃位，座位限當日登記。\n2.館內禁止飲食，請勿攜帶開水以外飲料入內。\n3.開放時間如有更動調整，以本館最新公告為準。",
-   "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N173612289295993.png"
-  },
-  {
-   "title": "附圖一樓閱覽室開放時間表(11/18-11/29)",
-   "date": "2024-11-18 08:58",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRrUk5NazVxV1RKTlZFazk0dEdSUGhYVDY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "附圖第一及第二閱覽室11/18-11/29開放時間如下，\n為因應期中考前自修需求，\n11/20-11/22、11/25-11/27夜自習時段加開第二閱覽室，\n請先完成線上劃位後再入座使用。\n※附圖一樓閱覽室使用須知：\n1.夜自習時段(16:00-21:00)需先線上劃位，座位限當日登記。\n2.館內禁止飲食，請勿攜帶開水以外飲料入內。\n3.開放時間如有更動調整，以本館最新公告為準。",
-   "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N173189148432331.png"
-  },
-  {
-   "title": "113學年度第1學期圖書館行事曆",
-   "date": "2024-10-22 09:18",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUkJlRTFxYXpCT2VrVTl3a0VWTkJUUzY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "113學年度第1學期圖書館行事曆",
    "image": ""
   }
  ]
