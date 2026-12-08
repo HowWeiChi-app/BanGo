@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08 13:00",
+ "updated": "2026-12-08 13:57",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,20 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "靜宜大學「第七屆日台高校程式工作坊及競賽」",
+   "date": "2026-12-08 13:47",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucGpNVTFVV1hkTlJGVTl3c21hT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [
+    "比賽"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
   {
    "title": "【轉知】116學年度高中英語聽力測驗第二次考試12月8日(二)開放應考資訊與試場分配表查詢",
    "date": "2026-12-08 12:13",
@@ -3852,18 +3866,6 @@
    "for_students": true,
    "content": "",
    "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N176878494662912.png"
-  },
-  {
-   "title": "圖書館一樓閱覽室開放時間表(1/5-1/23)",
-   "date": "2026-01-13 08:57",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcFJNVTFVV1hkT1JHTTl3Y0dWT05UVzY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "圖書館第一及第二閱覽室1/5-1/23開放時間如下，\n為因應期末考前自修需求，\n1/7-1/9、1/12-1/15夜自習時段加開第二閱覽室，\n請先完成線上劃位後再入座使用。\n※ 圖書館一樓閱覽室使用須知：\n1.夜自習時段(16:00-21:00)需先線上劃位，座位限當日登記。\n未按規定完成線上劃位者，需將座位讓出供劃位者優先使用。\n2.館內禁止飲食，請勿攜帶開水以外飲料入內。\n3.開放時間如有更動調整，以本館最新公告為準。",
-   "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N176826572545474.png"
   }
  ]
 }
