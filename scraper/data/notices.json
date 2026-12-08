@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08 10:53",
+ "updated": "2026-12-08 11:56",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,20 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "【轉知】116 學年度高中英語聽力測驗第一次考試 10 月 13 日（二）開放應考資訊與試場分配表查詢",
+   "date": "2026-12-08 11:54",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucEpNRTU2UVRSUFZFazk2VkZSUGgzYTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "116 學年度高中英語聽力測驗第一次考試將於 115 年 10 月 17 日（六） 舉行 。\n提醒考生考前務必詳閱考試簡章之試場規則及違規處理辦法，以免因違規而被扣減成績，考試當日務必攜帶應試有效證件正本( 國民身分證、有照片之全民健康保險卡、 汽機車駕駛執照、中華民國身心障礙證明、護照或居留證) ，並建議考生盡量提早出門，以免影響考生應試。\n相關注意事項及最新消息皆會公告於大考中心網站(https://www.ceec.edu.tw)「最新訊息」及「高中英語聽力測驗專區」。",
+   "image": "https://www.hs.ntnu.edu.tw/static/webroot/G165465185691433/image/N179186011635657.jpg"
+  },
   {
    "title": "國立臺北科技大學電子工程系與至盛科技有限公司訂於116年1月26日共同辦理「用AI解放您的程式 用AI創造您的未來 OpenVINO Edge AI Agent 實作研討會」教師研習營",
    "date": "2026-12-08 10:19",
@@ -3845,18 +3859,6 @@
    "topics": [],
    "for_students": true,
    "content": "合作社114學年度暑假營業時間(114年7、8月)\n如附件，請參考。\n有任何問題請洽：02-27083826 合作社",
-   "image": ""
-  },
-  {
-   "title": "114學年度暑假(7-8月)行事曆",
-   "date": "2025-06-26 13:35",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcFplVTVxWnpGT2FsVTk2bEVWTmRYVjY1RWUwc0dWaW50ZWx5",
-   "source": "行事曆",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "更改前\n7/11-7/14高一、二重補修報名及繳費\n更改後\n7/12-7/14高一、二重補修報名及繳費",
    "image": ""
   }
  ]
