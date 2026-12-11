@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11 12:41",
+ "updated": "2026-12-11 14:19",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,58 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "轉知「臺北市校園午餐學生不適快篩雙軌檢驗經費補助方案」",
+   "date": "2026-12-11 14:02",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRtcG5NMDlVUVRST2Vtczkwa0ZWUEp6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "為強化本市校園午餐疑似食安事件及流行病事件分流，加速釐清病因及照護受影響學生家長權益，並鼓勵學生家長就醫時辦理快篩檢驗，本局特此規劃流行病快篩與餐食檢驗雙軌併行機制，並提供就醫學生掛號費及快篩費用補助。\n旨揭方案適用對象及申請方式說明如下：\n適用對象：就讀本市公私立高級中等以下學校學生，於學校食用營養午餐後，出現發燒、腹瀉、嘔吐等疑似食物中毒或食品安全相關不適症狀，經醫師診斷建議進行篩檢並完成檢驗者。\n申請方式：由家長或學生檢具就醫收據（載明項目）或診斷證明為憑（補助檢驗項目詳參附件），於就診後7日內提交學校申請補助，單一事件中每案每人最高補助新臺幣2,000元（覈實支應）。\n本案經費請各校協助先行墊支，依照案件收妥學生申請資料後，檢附相關資料函報本局請款。\n另提供本市流行病快篩建議醫療院所名冊如附件，名單僅供學生家長及學校轉介就診參考，本案受補助範疇不以本市轄內醫療院所為限，僅就符合補助範疇快篩項目予以規範，特此敘明。\n檢附「臺北市疑似食安事件學生不適就醫檢驗補助項目及補助金額一覽表」1份。",
+   "image": ""
+  },
+  {
+   "title": "轉知國立臺北大學進修暨推廣部推廣教育課程「第3期碳權管理師證照班」招生簡章，請查照。",
+   "date": "2026-12-11 13:03",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcEZORTFVWnpGTlZFVTl4a0ZWUEp6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "轉知國立臺北大學進修暨推廣部推廣教育課程「第3期碳權管理師證照班」招生簡章，請查照。",
+   "image": ""
+  },
+  {
+   "title": "轉知國立彰化師範大學進修學院推廣教育課程「Gemini AI應用：一學就會的AI工作流與實戰」、「AI超效率實戰班：Gemini×Notebook攻略秘笈」、「【AI 賦能．跨域應用】學術研究與論文寫作：從文獻回顧到論文潤飾」及「財務報表分析實務研習班」課程簡章，請查照。",
+   "date": "2026-12-11 13:01",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRWUlplVTlVVVRWTmVrMDl4a0ZWUEp6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [],
+   "for_students": false,
+   "content": "轉知國立彰化師範大學進修學院推廣教育課程「Gemini AI應用：一學就會的AI工作流與實戰」、\n「AI超效率實戰班：Gemini×Notebook攻略秘笈」、「【AI 賦能．跨域應用】學術研究與論文寫作：\n從文獻回顧到論文潤飾」及「財務報表分析實務研習班」課程簡章，請查照。",
+   "image": ""
+  },
+  {
+   "title": "轉知臺北市立大學公共事務學系辦理116學年度在職專班招生，請查照。",
+   "date": "2026-12-11 12:58",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUk5lazVxVVhkTlJFMDl4a0ZWUEp6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "轉知臺北市立大學公共事務學系辦理116學年度在職專班招生，請查照。",
+   "image": ""
+  },
   {
    "title": "115年新購電子書，圖書館邀請您一起「拿起手機，閱讀全世界」!",
    "date": "2026-12-11 11:34",
@@ -3803,56 +3855,6 @@
    ],
    "topics": [],
    "for_students": false,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "轉知國立臺北大學116學年度碩士在職專班招生簡章，請查照。",
-   "date": "2026-11-12 13:12",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcEJlRTlFVVRSTmFtYzkzbEZST0J6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": false,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "【重要】檢核學測、英語第二次及術科考試報名結果",
-   "date": "2026-11-12 11:09",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRWUk5OVTE2VFhoUFZHTTk1VkZST0J6YTY1RWUwc0dWaW50ZWx5",
-   "source": "重要公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "一、資料檢核開放時間：\n（１）高中英語聽力測驗(第二次考試) ： 115年11月13日(五)至115年11月17日(二)\n（２） 學科能力測驗 ： 115年11月13日(五)至115年11月19日(四)\n（３） 術科考試 ： 115年11月13日(五)至115年11月19日(四)\n二、完成報名手續之考生，請於報名結果檢核期間內，至大學入學考試中心網站各項考試之「試務專區」，登入「考生專區」檢核報名結果（首次使用者需註冊）。\n三、如發現姓名、生日、考試地區、報考科目（學測）及申請無冷氣試場等，有任一項 與原報名資料不同，且有不可歸責於考生之事由而需更正時，英聽第二次考試請在 115年11月17日(二) 中午１２：００前，學測及術科考試請在 115年11月19日(四)中午１２：００前向註冊組提出，由註冊組向大學入學考試中心補正，逾期不予受理。\n四、請考生務必上網檢核，避免影響後續應試安排。",
-   "image": ""
-  },
-  {
-   "title": "公告：臺北市立臺北特殊教育學校辦理115年度「身心障礙成年監護與輔助宣告」親師研習，敬邀學生家長及特殊教育教師踴躍報名參加。",
-   "date": "2026-11-12 09:57",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcHJNMDFFV1RKUFZGVTkwRUZST0J6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "檢送教育部委請國立臺北藝術大學辦理「藝教30－全國藝術教育論壇」南區場修正版議程",
-   "date": "2026-11-12 08:13",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcE5NVTE2VVRGTlJHczk1RkZST0J6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
    "content": "",
    "image": ""
   }
