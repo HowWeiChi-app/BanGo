@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14 10:34",
+ "updated": "2026-12-14 12:22",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,22 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "115學年度第一學期高三期末考_考試日程表",
+   "date": "2026-12-14 11:25",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUlJlVTFxWjNsT2VtTTk1VmtlT0p6YTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [
+    "考試"
+   ],
+   "for_students": true,
+   "content": "調整國文科考試時間為【0810-0930】(80mins)\n詳如附件",
+   "image": ""
+  },
   {
    "title": "國立臺南第一高級中學辦理「2027高中生面對永續發展目標SDGs探究與實作學習成果國際研討會」",
    "date": "2026-12-14 09:50",
@@ -427,22 +443,6 @@
    "topics": [],
    "for_students": true,
    "content": "「青年生涯領航計畫」之理念、申請方式及相關配套措施，116年1月辦理3場線上說明會，\n報名連結及相關資訊如下：https://forms.gle/Vo6z9WAU3SFmSmwa8，\n本次報名無名額限制，請報名者依各場報到時間上線完成報到，不另發錄取通知。\n參加對象：青年、教師、家長或對計畫有興趣之民眾。\n第1場：116年1月4日（星期一）18:00-19:00（17:40開始報到）\n第2場：116年1月7日（星期四）18:00-19:00（17:40開始報到）\n第3場：116年1月9日（星期六）11:00-12:00（10:40開始報到）",
-   "image": ""
-  },
-  {
-   "title": "115學年度第一學期高三期末考_考試日程表",
-   "date": "2026-12-08 14:52",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUlJlVTFxWjNsT2VtTTk1VmtlT0p6YTY1RWUwc0dWaW50ZWx5",
-   "source": "重要公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [
-    "考試"
-   ],
-   "for_students": true,
-   "content": "詳如附件",
    "image": ""
   },
   {
