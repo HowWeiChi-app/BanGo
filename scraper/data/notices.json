@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15 16:44",
+ "updated": "2026-12-16 09:40",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,30 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "臺北市政府教育局「臺北市STEAM教育期刊」第六期",
+   "date": "2026-12-16 09:31",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcHJNRTVxWXpKT2FrVTl3Y21lTk56YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "國立臺南大學辦理「高級中等學校本土語文教師增能研習實施計畫─第19梯次增能研習（閩東語文）」",
+   "date": "2026-12-16 09:11",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcGpkMDVFUVhkT2VtTTk2ZG1lTk56YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "國立臺南大學辦理「高級中等學校本土語文教師增能研習實施計畫─第19梯次增能研習（閩東語文）」",
+   "image": ""
+  },
   {
    "title": "檢送轉型正義教育多元推動專案辦公室辦理「轉型正義教育國際論壇在臺灣」活動",
    "date": "2026-12-15 15:56",
@@ -3823,30 +3847,6 @@
    "categories": [],
    "topics": [],
    "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "朝陽科技大學資訊學院資訊管理系、資訊工程系、資訊與通訊系共同辦理「2026年畢業專題成果展」之活動訊息",
-   "date": "2026-11-16 10:02",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRrUmpOVTVVWjNkTlJHczl3c21lT0J6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "國立羅東高級中學辦理115學年度高優暨數位前導學校計畫「從Notion起手式到資料庫運用」教師增能系列工作坊",
-   "date": "2026-11-16 09:59",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcEZORTlVVVRSTlZHYzl3c21lT0J6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": false,
    "content": "",
    "image": ""
   }
