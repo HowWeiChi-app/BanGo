@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16 12:29",
+ "updated": "2026-12-16 13:10",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,20 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "為協助學生英語能力檢測及升學準備，檢送2027年1至3月 TOEIC公開測驗及國立臺灣師範大學附屬高級中學專屬報名資訊",
+   "date": "2026-12-16 13:03",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcFJlRTFxV1RGTmFsRTl6c21lTk56YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [
+    "輔導"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
   {
    "title": "轉知教育部「116學年度教育部補助師資培育之大學領域教材教法教學實踐研究計畫」第2類計畫─「領域教材教法研究學術論文獎勵」（以下簡稱本計畫）申請作業，詳如說明",
    "date": "2026-12-16 12:19",
@@ -3838,20 +3852,6 @@
    "for_students": true,
    "content": "國立臺灣藝術教育館為鼓勵師生投入文藝創作，深化校園文學風氣，\n特辦理三場「教育部文藝創作獎」得獎作品發表暨分享會，\n邀請得獎人及評審委員分享創作理念、歷程與寫作心得，\n透過作品交流與經驗傳承，拓展文學視野，激發師生創作熱情，培養文學欣賞與創作能力。\n活動相關問題請洽主辦單位02-87875555分機211詢問。",
    "image": "https://www.hs.ntnu.edu.tw/static/webroot/G162269158722735/image/N179488279184264.png"
-  },
-  {
-   "title": "朝陽科技大學「2026全國高中職學校小論文競賽－智慧照顧與高齡創新生活」",
-   "date": "2026-11-17 13:24",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQxUnJNMDlFUlRST2FtTTk1dEdSUEJ6YTY1RWUwc0dWaW50ZWx5",
-   "source": "學生",
-   "categories": [
-    "比賽"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "轉知朝陽科技大學辦理旨揭活動，\n相關資訊請參考附件簡章內容。",
-   "image": ""
   }
  ]
 }
