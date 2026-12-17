@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 12:30",
+ "updated": "2026-12-17 14:45",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,18 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "財團法人旺宏教育基金會「2027閱讀科學找樂子活動」",
+   "date": "2026-12-17 14:30",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucFplVTU2UVRKTlJHTTkwY0dST056YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "轉知財團法人旺宏教育基金會辦理旨揭活動，\n相關資訊請參考附件說明。",
+   "image": ""
+  },
   {
    "title": "轉知 香港大學Online Parents' Talk on Subject Selection Strategies for Senior Secondary Studies [Non-JUPAS] [English]",
    "date": "2026-12-17 12:22",
@@ -3842,18 +3854,6 @@
    "topics": [],
    "for_students": false,
    "content": "檢送「教育部國民及學前教育署115學年度臺灣手語教師及教學支援工作人員第2次增能暨回訓研習實施計畫」",
-   "image": ""
-  },
-  {
-   "title": "北市教育局116年度推動駐校藝術家計畫",
-   "date": "2026-11-19 08:17",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcE5OVTFVWXpST1JGRTl6RUZSTkZ6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "詳如附件",
    "image": ""
   }
  ]
