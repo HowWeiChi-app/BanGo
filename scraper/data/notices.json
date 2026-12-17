@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 08:44",
+ "updated": "2026-12-17 09:41",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,34 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "97年次役男出境應經核准",
+   "date": "2026-12-17 09:37",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcEplRTU2UlRWTmFtYzk0TkdST056YTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "依內政部115年12月14日台內役字第1151161784號函辦理。\n自116年1月1日起，民國97年次出生男子已達法定兵役年齡，具役男身分，如尚未履行兵役義務，出國應經核准。\n臺教國署學字第1150130390號",
+   "image": ""
+  },
+  {
+   "title": "115學年度第一學期_高一、二期末考_考試日程表",
+   "date": "2026-12-17 09:08",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRtcEJORTU2VlRCT1JGVTkxa0ZST056YTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [
+    "考試"
+   ],
+   "for_students": true,
+   "content": "詳如附件",
+   "image": ""
+  },
   {
    "title": "北市大「臺北市115年度教師資訊素養暨資訊組長/系統管理師教育訓練研習」及「臺北市115年度數位學習教師增能工作坊」",
    "date": "2026-12-17 08:28",
@@ -3823,32 +3851,6 @@
    "topics": [],
    "for_students": true,
    "content": "",
-   "image": ""
-  },
-  {
-   "title": "2026高雄科學日暨NUKxUSR成果展活動",
-   "date": "2026-11-17 14:38",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRrUlJkMDVVU1RGTmFsVTl6c0dSUEJ6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "【轉知】國立臺北藝術大學116學年度學士班單獨招生訊息",
-   "date": "2026-11-17 14:33",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUk5NMDVxV1hkTlJHczk0ZG1lTkJ6YTY1RWUwc0dWaW50ZWx5",
-   "source": "重要公告",
-   "categories": [
-    "輔導"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "一、116學年度學士班單獨招生管道招考學系/學程包括：音樂、傳統音樂、美術、戲劇、劇場設計、舞蹈、電影創作、新媒體藝術、動畫學系及音樂與影像跨域學士學位學程。\n二、報名日期自即日起至115年11月25日(三)17：00止，採個別網路填表報名，請至報名網址https://onlineexam.tnua.edu.tw 點選學士班「單獨招生」。\n三、另，本校劇場設計、新媒體藝術學系及音樂與影像跨域學士學位學程參加116學年度「大學申請入學」管道，有興趣之學生亦可透過該管道報考。",
    "image": ""
   }
  ]
