@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16 16:27",
+ "updated": "2026-12-17 10:23",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,30 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "轉知臺北市立大學「臺北市115年度數位學習教師增能工作坊」",
+   "date": "2026-12-17 09:45",
+   "dept": "",
+   "url": "https://www.ck.tp.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/IXZld9j7619/6b233f0ef0a115b2251f8180?vector=private&static=false",
+   "source": "最新消息",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "請於各場次研習前，至臺北市教師在職研習網（網址： https://insc.tp.edu.tw /）完成報名手續，依完成順序遴選。\n如有任何疑問，煩請各位老師以電子郵件聯絡 (techproetedu@gmail.com)或Line Group聯絡為主 (https://line.me/R/ti/p/@507kbtan)，以確保聯絡及溝通順暢。",
+   "image": "https://www.ck.tp.edu.tw/uploads/1797471915204TfcE0Cqj.png"
+  },
+  {
+   "title": "轉知臺北市立大學資訊研習資訊",
+   "date": "2026-12-17 09:02",
+   "dept": "",
+   "url": "https://www.ck.tp.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/IXZld9j7619/6b233f21b449feb5a648f036?vector=private&static=false",
+   "source": "最新消息",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "請於各場次研習前，至臺北市教師在職研習網（網址： https://insc.tp.edu.tw /）完成報名手續，依完成順序 遴選。\n如有任何疑問，煩請各位老師以電子郵件聯絡 (techproetedu@gmail.com)或Line Group聯絡為主 (https://line.me/R/ti/p/@507kbtan)，以確保聯絡及溝通順暢。",
+   "image": "https://www.ck.tp.edu.tw/uploads/1797469494229NLIN1y2N.png"
+  },
   {
    "title": "臺北教育大學115-1「美感通識課程與美感體驗課程」",
    "date": "2026-12-16 15:41",
@@ -3872,35 +3896,6 @@
    "topics": [],
    "for_students": true,
    "content": "一、為推動本市AI教育政策，落實智慧教育賦能、倫理素養與全齡共學等願景，本局編制旨揭白皮書，建構優質之AI學 習環境與素養導向課程架構，俾以提升本市師生數位素養與科技應用能力。\n二、請貴校依旨揭白皮書之願景與策略，結合校本課程與發展特色，盤點校內科技資源，發展前瞻智慧學習環境。並請協助推廣白皮書並鼓勵教師於校內領域備課會議、會報或研習活動中妥善應用。\n三、旨揭 白皮書電子檔 已公告於臺北市科技教育網，歡迎教師踴躍下載運用。",
-   "image": ""
-  },
-  {
-   "title": "公告2027年【亞洲物理】及【國際物理】奧林匹亞競賽國家代表隊選拔考試初選，歡迎有興趣的同學報名參加",
-   "date": "2026-09-07 15:09",
-   "dept": "",
-   "url": "https://www.ck.tp.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/IXZld9j7619/6a9e63b042253be181b6c997?vector=private&static=false",
-   "source": "最新消息",
-   "categories": [
-    "教務",
-    "比賽"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "公告2027年【亞洲物理】及【國際物理】奧林匹亞競賽國家代表隊選拔考試初選，歡迎有興趣的同學報名參加\n一、本競賽以「學校」為單位由設備組進行團體報名，同學無須至物理奧林匹亞網站填寫資料。\n二、報名方式如下：\n(一)請登入建中google帳號(@gl.ck.tp.edu.tw)\n(二)於115年9月23日(星期三)13:00前，至個人公務信箱收信取得報名連結，填寫報名資料\n三、完成報名名單將於9月24日(星期四)13:00後公告於校網站(學藝競賽)內，請同學自行查閱。\n四、簡章上報名截止日期為9月30日(星期三)，然設備組需要時間核對資料，故請同學務必於9月23日(星期三)13:00前完成表單。\n五、詳情至物理奧林匹亞網站查詢。",
-   "image": ""
-  },
-  {
-   "title": "2027年【國際生物】奧林匹亞競賽國家代表隊選拔初賽，歡迎有興趣的同學報名參加",
-   "date": "2026-09-07 14:32",
-   "dept": "",
-   "url": "https://www.ck.tp.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/IXZld9j7619/6a9e5ad98d417fe078976d8f?vector=private&static=false",
-   "source": "最新消息",
-   "categories": [
-    "比賽"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "2027年【國際生物】奧林匹亞競賽國家代表隊選拔初賽，歡迎有興趣的同學報名參加\n一、本競賽以「學校」為單位由設備組進行團體報名，同學無須至生物奧林匹亞網站填寫資料。\n二、報名方式如下：\n(一)請登入建中google帳號(@gl.ck.tp.edu.tw)\n(二)於9月17日(星期四)13:00前，至個人公務信箱收信取毒報名連結，填寫報名資料。\n三、完成報名名單將於9月18日(星期五)13:00後公告於校網站(學藝競賽)內，請同學自行查閱。\n四、官網報名截止日期為9月22日(星期二)，然設備組需要時間核對資料，故請同學務必於9月17日(星期四)13:00前完成表單。\n五、詳情請至生物奧林匹亞網站查詢",
    "image": ""
   }
  ]
