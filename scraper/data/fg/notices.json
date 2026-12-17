@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 12:30",
+ "updated": "2026-12-17 13:58",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,20 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "介壽公園施工期間，請各位師長與同學行經時多加留意自身安全",
+   "date": "2026-12-17 13:48",
+   "dept": "生活輔導組",
+   "url": "https://www.fg.tp.edu.tw/news/%e4%bb%8b%e5%a3%bd%e5%85%ac%e5%9c%92%e6%96%bd%e5%b7%a5%e6%9c%9f%e9%96%93%ef%bc%8c%e8%ab%8b%e5%90%84%e4%bd%8d%e5%b8%ab%e9%95%b7%e8%88%87%e5%90%8c%e5%ad%b8%e8%a1%8c%e7%b6%93%e6%99%82%e5%a4%9a%e5%8a%a0/",
+   "source": "最新消息",
+   "categories": [
+    "輔導"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "一、「介壽公園整建工程」預計施工日期：\n116年1月3日 到 117年2月6日\n二、施工時間：\n星期一到星期六 0800-1200、1300-1700\n(平日以減少重型機具、與低噪音施工項目為主)\n三、施工範圍：詳見附件圖片說明\n四、施工車輛將於道路交通非尖峰時段進出，避開學生通學時段，同時工區會派遣有經驗之交通人員指揮交通，請各位師長與同學於施工期間行經介壽公園時多加留意自身安全",
+   "image": "https://www.fg.tp.edu.tw/wp-content/uploads/doc/discipline/%E4%BB%8B%E5%A3%BD%E5%85%AC%E5%9C%92%E5%B7%A5%E7%A8%8B2.jpg"
+  },
   {
    "title": "2027臺北市高中財經素養冬令營",
    "date": "2026-12-17 12:25",
@@ -161,7 +175,7 @@
    "date": "2026-12-15 12:33",
    "dept": "設備組",
    "url": "https://www.fg.tp.edu.tw/news/%e5%9c%8b%e7%a7%91%e6%9c%832027%e7%94%9f%e9%86%ab%e8%b3%87%e6%96%99%e7%a7%91%e6%99%ae%e5%9f%b9%e8%a8%93%e8%a8%88%e7%95%ab/",
-   "source": "最新消息",
+   "source": "學生園地",
    "categories": [],
    "topics": [],
    "for_students": true,
