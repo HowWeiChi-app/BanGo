@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 11:45",
+ "updated": "2026-12-17 12:30",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,18 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "轉知 香港大學Online Parents' Talk on Subject Selection Strategies for Senior Secondary Studies [Non-JUPAS] [English]",
+   "date": "2026-12-17 12:22",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcE5NRTFVVlRSTlJFRTk0ZEdST056YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "HKU will be hosting a parent talk on 17 December 2026, aimed at providing insights into how subject selection in secondary school can influence students’ programme choices at university.\nPlease find the registration details below:\nTopic: 2026–2027 Online Parents’ Talk on Subject Selection Strategies for Senior Secondary Studies [Non-JUPAS] [English]\nRegistration link:\nhttps://hku.zoom.us/webinar/register/WN_BUGJP2d0TQCVBQHjuU4xMA\nDate & Time: December 17, 2026, at 6:00 PM (HKT)\nTarget audience: Parents, teachers, and counsellors of Grade 9-11 students",
+   "image": ""
+  },
   {
    "title": "【亞太數奧研習營】公告2027年亞太數學奧林匹亞研習營（APMOC）校內報名事宜",
    "date": "2026-12-17 11:32",
@@ -3842,18 +3854,6 @@
    "topics": [],
    "for_students": true,
    "content": "詳如附件",
-   "image": ""
-  },
-  {
-   "title": "有關補助「115下半年高級中等學校編制內教師參加本土語能力認證中高級以上報名費」相關事宜",
-   "date": "2026-11-19 07:42",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcFZNRTlFUVRCTmFtYzl4RUZSTkZ6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": false,
-   "content": "有關補助「115下半年高級中等學校編制內教師參加本土語能力認證中高級以上報名費」相關事宜",
    "image": ""
   }
  ]
