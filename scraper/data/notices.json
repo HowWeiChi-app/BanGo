@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 08:55",
+ "updated": "2026-12-20 03:14",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,18 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "校內網路服務暫時中斷",
+   "date": "2026-12-20 00:27",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcFpkMDlFV1RCTlZHczl6c21hT056YTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "今日因技藝館發生電力異常狀況，連帶導致網路設備運作中斷，目前校內網路服務暫時無法使用。\n工程人員已於第一時間進行電力檢修與設備重啟作業，待供電穩定後，將盡速確認並恢復網路連線。\n處理期間造成您的不便，敬請見諒。若有最新進度，我們將隨時更新通知。\n資訊室 敬啟",
+   "image": ""
+  },
   {
    "title": "實踐大學與臺南藝術大學合辦「雙眼視差」CDIO成果發表",
    "date": "2026-12-18 08:33",
@@ -3837,18 +3849,6 @@
    "date": "2026-11-19 08:42",
    "dept": "",
    "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQwUlplVTFxYTNwUFJHTTkwRUZSTkZ6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "檢送臺北市立麗山高級中學辦理「有人味的教學影片－黏住學生小撇步分享」遠距教學研習實施計畫一份",
-   "date": "2026-11-19 08:40",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucGpNVTVxVFRWT2VrazkwRUZSTkZ6YTY1RWUwc0dWaW50ZWx5",
    "source": "來文公告",
    "categories": [],
    "topics": [],
