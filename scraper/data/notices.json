@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28 15:23",
+ "updated": "2026-12-29 16:47",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,80 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "勤益科大2027年第21屆台灣智慧型機器人大賽",
+   "date": "2026-12-29 13:59",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucFpNVTE2YXpKUFJGazk2bEVWT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "【轉知】真理大學116學年度重點運動項目績優學生單獨招生訊息",
+   "date": "2026-12-29 13:43",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQxUkpORTFFUVRWTmVsVTk1bEVWT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "輔導"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "一、有關網路報名及資料上傳日期：116年3月22日上午9時至4月28日下午5時。\n二、面試及術科能力測驗日期：116年5月8日。\n三、簡章暨相關附件於115年12月23日起刊登於本校招生中心網頁：https://admissions.au.edu.tw/，請自行下載或電洽招生中心(02) 2629-0228。（細節以招生簡章為準）",
+   "image": ""
+  },
+  {
+   "title": "115學年度遺失物資料",
+   "date": "2026-12-29 11:28",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRrUlJlRTVFVFRGT2VsRTl4MEVST1Z6WjY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "校內遺失物名冊資料\n請詳如附件資料\n物品遺失/拾獲者，可至 學務處 詢問/領取",
+   "image": ""
+  },
+  {
+   "title": "有關「2026-2027賽季數學無國界大賽(Mathematics Without Borders International Tournament，簡稱MWBIT)」Second Round，將於2027年02月21日 上午9點30分至10點30分舉行",
+   "date": "2026-12-29 11:12",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQwUlZNMDE2UlRST1ZGVTk2VkVWT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "亞東學校財團法人亞東科技大學醫護暨管理學院資訊管理系謹訂於116年1月26日（週二）至116年1月27日（週三）辦理「用說的就能做IoT！AI協作體感物聯網與互動遊戲研習」如說明",
+   "date": "2026-12-29 11:09",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRtcHJNazlVV1hsTlJGVTk2VkVWT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "國立臺灣師範大學辦理「融合教育班級教學新解方－正向課室關係(PIC)研習」",
+   "date": "2026-12-29 11:07",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUlpNVTlVVlRGT2Vrazk2VkVWT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": false,
+   "content": "",
+   "image": ""
+  },
   {
    "title": "12月31日夜自習暫停公告及跨年校外安全宣導",
    "date": "2026-12-28 15:14",
@@ -2575,18 +2649,6 @@
    "image": ""
   },
   {
-   "title": "115學年度遺失物資料",
-   "date": "2026-12-03 07:37",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRrUlJlRTVFVFRGT2VsRTl4MEVST1Z6WjY1RWUwc0dWaW50ZWx5",
-   "source": "學生",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "校內遺失物名冊資料\n請詳如附件資料\n物品遺失/拾獲者，可至 學務處 詢問/領取",
-   "image": ""
-  },
-  {
    "title": "轉知國立高雄大學西洋語文學系116學年度碩士班招生考試，於115年12月1日至115年12月29日受理報名，請查照。",
    "date": "2026-12-02 16:32",
    "dept": "",
@@ -3796,72 +3858,6 @@
    "topics": [],
    "for_students": true,
    "content": "為培育高中學生對半導體及電機領域之基礎認識與實作能力，本校科技教育研討社與知書有限公司（NATCP）及國立臺南家齊高級中等學校共同辦理旨揭營隊，透過積體電路設計（IC Design）與現場可程式邏輯閘陣列（FPGA）之概念講解、講師示範及實作課程，引導無數位電路及Verilog基礎之學生入門，並藉由小組專題實作與成果發表，提升學生學習興趣及實務應用能力。\n該活動由神基科技社會慈善基金、豐達科技社會慈善基金及華孚科技社會慈善基金贊助，課程全程免費。活動所需FPGA開發板（Gowin FPGA、Sipeed Tang Nano 9K）由主辦單位於現場提供借用，並採每人一片開發板、每人一機之方式進行教學，學生無須自備設備。\n活動資訊如下：\n活動對象：高中學生，無須具備數位電路與Verilog相關基礎。\n活動日期：115年12月5日（星期六）上午9時至16時。\n活動地點：國立臺南家齊高級中等學校（700臺南市中西區健康路一段342號）。\n課程內容：數位邏輯與FPGA、Verilog入門、開發工具與專案操作、程式燒錄與按鈕控制以及小組專題實作（如紅綠燈、反應力遊戲、密碼鎖等）與成果發表。活動現場另配置助教，以1：10比例巡迴協助。\n活動費用：全程免費。\n報名方式：即日起至115年11月30日止，活動報名網站：https://know.tw/ic。\n該活動報名及課程相關事宜，請逕洽國立臺南家齊高級中等學校承辦教師，或透過電子郵件（business@know.tw）及活動LINE官方帳號（https://lin.ee/2irdOI1）洽詢。",
-   "image": ""
-  },
-  {
-   "title": "逢甲大學運輸與物流學系謹訂於116年1月25日辦理「Mission T&L! 陸海空秘密搜查隊」營隊",
-   "date": "2026-11-24 12:59",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcHJlRTVVVVRCUFJFazl5c0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "旨揭營隊涵蓋多個課程，包含陸海空運輸、交通安全等，旨在讓學員透過有趣的互動及真實案例，了解學系的特色並探索行業的未來發展趨勢。\n活動時間：116年1月25日（星期一）下午2時至5時整。\n活動地點：本校丘逢甲紀念館一樓紀102。\n招收對象：全國高級中等學校學生。\n活動費用：免營隊費用。\n報名網址：https://myfcu.tw/9vfxv5，請參閱活動海報。\n報名時間：即日起至116年1月21日（星期四）下午5時整。\n聯絡窗口：逢甲大學運輸與物流學系系辦公室，04-24517250分機4654。",
-   "image": ""
-  },
-  {
-   "title": "檢送中國科技大學辦理「2027年 iPAS AI應用規劃師（初級）證照培訓研習」課程資訊",
-   "date": "2026-11-24 11:15",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUk5lVTU2U1ROT1ZFVTkzdEdST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [],
-   "for_students": false,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "104人力銀行「2026高中職公益教材徵稿競賽」活動資訊",
-   "date": "2026-11-24 10:59",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRWUkJlVTFxWTNwTmVrVTkxY0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "比賽"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "臺北市立南港高級工業職業學校智慧電動車技術教學中心辦理「專題實作及創意競賽經驗分享」及「新菱利電動車e-VERYCA」教師研習",
-   "date": "2026-11-24 10:25",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRWUkpkMDVFYTNkT2Vrazl6Y0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "比賽"
-   ],
-   "topics": [],
-   "for_students": false,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "轉知國家表演藝術中心國家兩廳院辦理「重心關係學：在平衡與失衡之間的身體發現」教師研習",
-   "date": "2026-11-24 10:22",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQwUnJkMDFxWjNkTlZHczl5Y0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": false,
-   "content": "",
    "image": ""
   }
  ]
