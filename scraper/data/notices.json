@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 10:54",
+ "updated": "2026-12-30 18:23",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,56 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "崑山科大「iPAS資訊安全工程師(中階)證照班」",
+   "date": "2026-12-30 16:10",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUnJNMDVFUlRKT2FsRTkwVWthT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
+  {
+   "title": "臺北市政府教育局Adobe Creative Cloud軟體授權申請及使用",
+   "date": "2026-12-30 16:05",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucE5NVTU2WnpGUFJHczl6VWthT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "臺北市政府教育局提供Adobe Creative Cloud軟體一批，授權期間至116年11月23日止。\n本校有需要的師生，請至資訊室申請開通。",
+   "image": ""
+  },
+  {
+   "title": "公告：116學年度大學「繁星推薦」及「申請入學」招生中度或重度聽覺障礙考生申請「免檢定高中英語聽力測驗資格審查」，請中度、重度聽覺障礙生依說明事項申請，以維甄試權益。",
+   "date": "2026-12-30 15:08",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRWUlJNazU2VlhsT1JHczl3VWthT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "來文公告",
+   "categories": [
+    "教務"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "一、依據116學年度大學「繁星推薦」及「申請入學」招生簡章規定，欲報名本招生之中度或重度聽覺障礙考生，持有下列證明文件之一者，得申請免檢定高中英語聽力測驗資格審查(※若已持有中度或重度聽覺身心障礙證明(手冊)者，毋須至鑑定醫院申請診斷證明書)：\n(一)中華民國身心障礙證明(手冊)：所持聽覺障礙證明(手冊)須於116年1月15日仍為有效者；障礙類別如屬多重障礙，且聽覺障礙為其障礙項目之一者，檢附之障礙證明(手冊)背面須詳細註明各單項類別及等級。\n(二)診斷證明書：須持甄選委員會「診斷證明書」(空白表格)至衛生福利部認定之醫學中心、區域醫院、地區教學醫院或地區醫院之耳鼻喉科檢查，且開立時間須為115年6月25日至116年1月。\n二、考生應於116年1月14日至1月15日每日上午9時起至下午5時止至甄選委員會網址(https://www.cac.edu.tw/)，登錄相關基本資料(含障礙類別及等級等)後，列印資格審查申請表（表內須含親筆簽名），併同身心障礙證明(手冊)影本或診斷證明書正本之證明文件，於116年1月15日前(以郵戳為憑，逾期恕不受理)，以掛號郵寄至甄選委員會(郵寄地址：621嘉義縣民雄鄉大學路一段168號)。\n三、資格審查結果一律於116年2月15日下午2時起於甄選委員會網站開放查詢，不另行書面通知。\n四、資格審查通過者，始得以免檢定高中英語聽力測驗資格報名116學年度大學「繁星推薦」及「申請入學」招生，若申請校系設有高中英語聽力測驗成績檢定標準時，該檢定項目一律視為「通過」。\n五、其餘重要時程及相關規定請確實依116學年度大學「繁星推薦」及「申請入學」招生簡章規定辦理。",
+   "image": ""
+  },
+  {
+   "title": "臺北市政府教育局",
+   "date": "2026-12-30 14:19",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcHJNRTVxWXpST2VrVTk0VmthT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "",
+   "image": ""
+  },
   {
    "title": "公告_本校參加115學年度全國國語文競賽學生組得獎",
    "date": "2026-12-30 10:44",
@@ -3807,60 +3857,6 @@
    "topics": [],
    "for_students": true,
    "content": "一、依據教育部國民及學前教育署（下稱國教署）115年11月13日臺教國署原字第1155703650A號函辦理。\n二、倘貴校所屬學生欲重新安置至教育部主管高級中等學校或特殊教育學校者，說明如下：\n(一)旨揭安置作業係依「教育部主管高級中等學校身心障礙學生安置小組實施計畫」辦理；重新安置作業申請相關規定，請詳閱實施計畫及國教署原函。\n(二)申請校際重新安置，請學生所屬學校於115年12月1日（星期二）至115年12月20日（星期日）辦理下列事宜：\n1、請於115年12月11日（星期五）前函知本局，並於 115年12月20日（星期日）前將相關申請表及應檢附之文件、資料，免備文逕寄國立彰化特殊教育學校鑑定中心（校址：51143彰化縣社頭鄉中山路1段306號–蕭小姐收）憑辦，以郵戳為憑，逾期不受理。\n2、申請重新安置者除依前項程序辦理外，另請將前揭申請資料之可編輯電子檔寄至wenwen@gm.chsmr.chc.edu.tw彙整。\n3、相關表件請至「國立彰化特殊教育學校/鑑定中心/安置/申請表件」下載（網址https://sites.google.com/gm.chsmr. chc.edu.tw/icsd）。\n三、倘對申請作業有相關疑義者，請逕洽國立彰化特殊教育學校鑑定中心蕭小姐，聯絡電話：04–8727303分機6234。\n四、檢附教育部國教署原函、「教育部主管高級中等學校身心障礙學生安置小組實施計畫」、「教育部主管高級中等學校身心障礙學生申請重新安置集中式特殊教育班能力評估作業說明」、「教育部主管高級中等學校身心障礙學生安置能力評估申請表」及「教育部國民及學前教育署身心障礙學生適性輔導安置能力估結果補發申請表」各1份。",
-   "image": ""
-  },
-  {
-   "title": "轉知國立政治大學行政碩士在職專班116學年度招生簡章系所分則及招生海報，請查照。",
-   "date": "2026-11-24 13:23",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRucFplazE2WnpSTmFsazl6c0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": false,
-   "content": "轉知國立政治大學行政碩士在職專班116學年度招生簡章系所分則及招生海報，請查照。",
-   "image": ""
-  },
-  {
-   "title": "轉知淡江大學推廣教育處辦理之「中等學校教師第二專長學分班」預計116年3月6日開課，請查照。",
-   "date": "2026-11-24 13:21",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUnJORTVxWjNwT2Vsazl6c0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [],
-   "for_students": false,
-   "content": "轉知淡江大學推廣教育處辦理之「中等學校教師第二專長學分班」預計116年3月6日開課，請查照。",
-   "image": ""
-  },
-  {
-   "title": "檢送國立陽明交通大學物理治療暨輔助科技學系115學年度傑出系友之推薦申請表，請查照。",
-   "date": "2026-11-24 13:18",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRYcHJlVTVxU1RGT2VrRTl6c0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "檢送國立陽明交通大學物理治療暨輔助科技學系115學年度傑出系友之推薦申請表，請查照。",
-   "image": ""
-  },
-  {
-   "title": "檢送臺北醫學大學傑出校友遴選辦法暨115學年度傑出校友推薦表各1份，請查照。",
-   "date": "2026-11-24 13:11",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQxUk5NMDVxV1hoT1JFMDl5c0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "檢送臺北醫學大學傑出校友遴選辦法暨115學年度傑出校友推薦表各1份，請查照。",
    "image": ""
   }
  ]
