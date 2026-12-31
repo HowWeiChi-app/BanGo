@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 11:30",
+ "updated": "2026-12-31 19:27",
  "categories": [
   "教務",
   "學務",
@@ -12,6 +12,32 @@
   "停課"
  ],
  "notices": [
+  {
+   "title": "轉知財團法人溫世仁文教基金會辦理「116 年中小學作文比賽實施計畫」相關資訊",
+   "date": "2026-12-31 17:12",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVQwUlJlRTE2V1hkTlZFazl5RWtlT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "學生",
+   "categories": [
+    "比賽"
+   ],
+   "topics": [],
+   "for_students": true,
+   "content": "教育部國民及學前教育署委託財團法人溫世仁文教基金會辦理旨揭作文比賽，詳如附件。",
+   "image": ""
+  },
+  {
+   "title": "115學年度第一學期「班級讀書會」榮譽榜",
+   "date": "2026-12-31 16:19",
+   "dept": "",
+   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRtcHJkMDVxWTNsTlZFazl3RWtlT1J6YTY1RWUwc0dWaW50ZWx5",
+   "source": "重要公告",
+   "categories": [],
+   "topics": [],
+   "for_students": true,
+   "content": "當翻書聲遇上觀點的交流與碰撞，閱讀就不再只是獨自一人的旅程！\n本學期參與班級讀書會的各班級在師長的帶領下，\n從書頁裡的文字出發，透過一次次的共讀與思辨，激盪出耀眼而深刻的閱讀火花。\n恭喜以下獲獎班級，也感謝指導老師們的用心引導，以及師大附中家長會的熱情贊助與支持！\n優等\n• 1664班｜指導老師：蔡佩均 老師\n• 1685班｜指導老師：楊佩螢 老師\n• 1689班｜指導老師：曾筱惠 老師\n• 1690班｜指導老師：魏嘉美 老師\n佳作\n• 1687班｜指導老師：潘冠錡 老師\n• 1694班｜指導老師：梁雅雯 老師\n• 1698班｜指導老師：劉靜儒 老師\n【本學期得獎共讀書單一覽】\n《山居筆記》/余秋雨\n《吶喊》/魯迅\n《傾城之戀》/張愛玲\n《Fundamentals of Physics》/David Halliday, Robert Resnick\n《嫌疑犯X的獻身》/東野圭吾\n《思考城堡》/洪瀞\n《一無所有》/Ursula K. Le Guin\n各班的閱讀成果與精彩討論內容一覽：https://reurl.cc/xo9N6L",
+   "image": ""
+  },
   {
    "title": "【重要】115學年度第1學期高三期末及寒假期間重要事項通知",
    "date": "2026-12-31 09:44",
@@ -3828,32 +3854,6 @@
    "topics": [],
    "for_students": true,
    "content": "",
-   "image": ""
-  },
-  {
-   "title": "檢送大葉大學原住民族學生資源中心訂於115年11月26日辦理「壹陸豐-怪食物語，今晚來點?」成果發表會",
-   "date": "2026-11-24 14:44",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRsUmpOVTFFVlhwT2VsVTk1RkVWT0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [],
-   "topics": [],
-   "for_students": true,
-   "content": "",
-   "image": ""
-  },
-  {
-   "title": "轉知國立臺北大學「【臺北】從基礎學日語(J1) 寒期密集班課程」招生簡章，請查照。",
-   "date": "2026-11-24 13:28",
-   "dept": "",
-   "url": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRVUlJORTlFUVRKT1JFVTkwc0dST0Z6YTY1RWUwc0dWaW50ZWx5",
-   "source": "來文公告",
-   "categories": [
-    "教務"
-   ],
-   "topics": [],
-   "for_students": true,
-   "content": "轉知國立臺北大學「【臺北】從基礎學日語(J1) 寒期密集班課程」招生簡章，請查照。",
    "image": ""
   }
  ]
