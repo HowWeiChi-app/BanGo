@@ -273,24 +273,28 @@ struct NoticeExtrasView: View {
         // 用 VStack 不用 Group：還沒載入時裡面是空的，Group 沒有東西可以掛 .task，就永遠不會去抓
         VStack(alignment: .leading, spacing: 0) {
             if let extras {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 18) {
                     if !extras.files.isEmpty {
-                        header(L("參考資料", "Attachments"))
-                        ForEach(Array(extras.files.enumerated()), id: \.element) { index, file in
-                            if index > 0 { Groove().padding(.vertical, 18) }
-                            AttachmentView(file: file)
+                        ArticleSection(title: L("參考資料", "Attachments")) {
+                            ForEach(Array(extras.files.enumerated()), id: \.element) { index, file in
+                                if index > 0 { Divider().padding(.vertical, 16) }
+                                AttachmentView(file: file)
+                            }
                         }
                     }
                     if !extras.links.isEmpty {
-                        header(L("參考網站", "Links"))
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(extras.links, id: \.self) { link in
+                        ArticleSection(title: L("參考網站", "Links")) {
+                            ForEach(Array(extras.links.enumerated()), id: \.element) { index, link in
+                                if index > 0 { RowDivider().padding(.vertical, 4) }
                                 Button { SafariPage.open(link.url) } label: {
                                     Label(link.title, systemImage: "link")
+                                        .font(.app(.body, .semibold))
+                                        .foregroundStyle(Color.brand)
                                         .multilineTextAlignment(.leading)
+                                        .sectionRow()
+                                        .contentShape(.rect)
                                 }
-                                .font(.app(.body, .semibold))
-                                .foregroundStyle(Color.brand)
+                                .buttonStyle(.press)
                             }
                         }
                     }
@@ -298,8 +302,7 @@ struct NoticeExtrasView: View {
             } else if failed {
                 Text(L("附件讀取失敗，請看原文。", "Couldn't load attachments. See the original."))
                     .font(.app(.footnote))
-                    .foregroundStyle(Color.inkTertiary)
-                    .padding(.top, 24)
+                    .foregroundStyle(Color.inkSecondary)
             }
         }
         .task(id: pageURL) {
@@ -313,17 +316,6 @@ struct NoticeExtrasView: View {
                 failed = true
             }
         }
-    }
-
-    private func header(_ title: String) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Groove()
-            Text(title)
-                .font(.app(.title3, .bold))
-                .foregroundStyle(Color.ink)
-        }
-        .padding(.top, 32)
-        .padding(.bottom, 14)
     }
 }
 
@@ -340,6 +332,7 @@ private struct AttachmentView: View {
             }
             .font(.app(.body, .semibold))
             .foregroundStyle(Color.brand)
+            .buttonStyle(.press)
 
             if file.isImage {
                 NoticeImage(url: file.url)   // 圖片附件：跟內文的圖一樣，點了放大
@@ -351,7 +344,7 @@ private struct AttachmentView: View {
                         Text(L("正在讀取附件…", "Reading attachment…"))
                     }
                     .font(.app(.footnote))
-                    .foregroundStyle(Color.inkTertiary)
+                    .foregroundStyle(Color.inkSecondary)
                 case .pdf(let pages):
                     let count = pages.pageCount
                     ForEach(0..<min(count, PDFPages.maxShown), id: \.self) { index in
@@ -375,7 +368,7 @@ private struct AttachmentView: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).font(.app(.footnote)).foregroundStyle(Color.inkTertiary)
+        Text(text).font(.app(.footnote)).foregroundStyle(Color.inkSecondary)
     }
 }
 
@@ -399,8 +392,8 @@ private struct PDFPageImage: View {
             .overlay {
                 if let image { Image(uiImage: image).resizable().scaledToFill() }
             }
-            .clipShape(.rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.edgeDark))
+            .clipShape(.rect(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.inkOutline, lineWidth: Ink.line))
             .opacity(router.zoomed?.sourceID == id ? 0 : 1)
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size.value = $0 }
             .contentShape(.rect)

@@ -1,0 +1,124 @@
+{
+ "terms": "115-1",
+ "source": "https://www.csghs.tp.edu.tw/calendar/",
+ "updated": "2026-12-27",
+ "events": [
+  {
+   "date": "2026-12-30",
+   "title": "自主學習成果發表（班級）",
+   "kind": "event",
+   "grades": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "title": "期末考",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2026-12-31"
+  },
+  {
+   "date": "2027-01-01",
+   "title": "元旦",
+   "kind": "off",
+   "grades": []
+  },
+  {
+   "date": "2027-01-06",
+   "title": "自主學習成果發表（校級）",
+   "kind": "event",
+   "grades": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2027-01-07",
+   "title": "週會：班聯大會暨服務學習分享",
+   "kind": "event",
+   "grades": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2027-01-08",
+   "title": "藝能科常識測驗",
+   "kind": "exam",
+   "grades": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2027-01-18",
+   "title": "期末考",
+   "kind": "exam",
+   "grades": [
+    1,
+    2
+   ],
+   "end": "2027-01-19"
+  },
+  {
+   "date": "2027-01-20",
+   "title": "休業式",
+   "kind": "event",
+   "grades": []
+  },
+  {
+   "date": "2027-01-21",
+   "title": "寒假",
+   "kind": "off",
+   "grades": [],
+   "end": "2027-02-10"
+  },
+  {
+   "date": "2027-01-22",
+   "title": "學科能力測驗",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2027-01-24"
+  },
+  {
+   "date": "2027-01-27",
+   "title": "公告學期成績",
+   "kind": "event",
+   "grades": []
+  },
+  {
+   "date": "2027-01-29",
+   "title": "學期補考",
+   "kind": "exam",
+   "grades": []
+  },
+  {
+   "date": "2027-02-04",
+   "title": "春節",
+   "kind": "off",
+   "grades": [],
+   "end": "2027-02-10"
+  },
+  {
+   "date": "2027-02-11",
+   "title": "開學",
+   "kind": "event",
+   "grades": []
+  },
+  {
+   "date": "2027-02-16",
+   "title": "教育旅行（暫定）",
+   "kind": "event",
+   "grades": [
+    2
+   ],
+   "end": "2027-02-19"
+  }
+ ]
+}

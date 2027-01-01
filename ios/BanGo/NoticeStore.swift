@@ -10,7 +10,11 @@ import Observation
 final class NoticeStore {
     /// 第一次打開 App 時預設訂閱的項目：只開最重要的，避免一開始就太吵。
     /// 「停課」是緊急公告，一定要預設打開。
+    #if CONTEST
+    static let defaultSubscriptions = Set(fallbackCategories + fallbackTopics)  // 展示時每一類都看得到
+    #else
     static let defaultSubscriptions: Set<String> = ["教務", "學務", "考試", "停課"]
+    #endif
 
     // 還沒載入到資料時，設定頁用這兩個清單（跟爬蟲 filters.py 一致）
     static let fallbackCategories = ["教務", "學務", "輔導", "獎學金", "比賽"]
@@ -54,6 +58,9 @@ final class NoticeStore {
 
     /// 先顯示手機上這間學校的備份（沒有就是空的）
     private func loadCache() {
+        #if CONTEST
+        data = Showcase.data
+        #else
         lastChecked = UserDefaults.standard.string(forKey: Self.lastCheckedKey(AppSettings.shared.schoolID))
         if let bytes = try? Data(contentsOf: AppSettings.shared.school.cacheURL),
            let cached = try? JSONDecoder().decode(NoticeData.self, from: bytes) {
@@ -63,6 +70,7 @@ final class NoticeStore {
             data = nil
             shownBytes = nil
         }
+        #endif
     }
 
     /// 設定裡換了學校：換成那間學校的備份，再馬上下載最新的
@@ -98,8 +106,8 @@ final class NoticeStore {
     }()
 
     // MARK: 算好的清單（快取）
-    // 側邊欄每一行的數字、時間軸、副標題都要「這一類有哪些公告」。每次畫面重畫（換頁、按下去、載入中轉圈）
-    // 都重新篩選整份公告的話，側邊欄一次要篩二十幾遍，換頁會頓。資料、訂閱、顯示設定沒變就直接用上次的結果。
+    // 「分類」每一列的數字、時間軸、副標題都要「這一類有哪些公告」。每次畫面重畫（換頁、按下去、載入中轉圈）
+    // 都重新篩選整份公告的話，「分類」一次要篩二十幾遍，換頁會頓。資料、訂閱、顯示設定沒變就直接用上次的結果。
     // 這些快取不參與畫面更新的追蹤（@ObservationIgnored）；讀的時候還是會讀 data、subscribed、showUnrelated，
     // 所以它們一變，用到的畫面照樣會重畫，那時候快取已經清掉、會重新算
     @ObservationIgnored private var semesterCache: (start: Date, notices: [Notice])?
@@ -127,7 +135,7 @@ final class NoticeStore {
 
     var myNotices: [Notice] { notices(.mine) }
 
-    /// 側邊欄每一項對應的公告
+    /// 每一種時間軸對應的公告
     func notices(_ filter: NoticeFilter) -> [Notice] {
         let unrelated = showUnrelated, subscribed = subscribed  // 先讀：設定改了，用到的畫面才會重畫
         let semester = semesterNotices
@@ -165,14 +173,6 @@ final class NoticeStore {
         }
     }
 
-    func subtitle(_ filter: NoticeFilter) -> String {
-        switch filter {
-        case .mine: L("訂閱 \(subscribed.count) 個類別", "\(subscribed.count) subscriptions")
-        case .all: showUnrelated ? L("所有公告", "Every notice") : L("跟學生有關的公告", "Notices for students")
-        default: L("\(notices(filter).count) 則公告", "\(notices(filter).count) notices")
-        }
-    }
-
     func isSubscribed(_ name: String) -> Bool { subscribed.contains(name) }
 
     func setSubscribed(_ name: String, _ on: Bool) {
@@ -189,17 +189,23 @@ final class NoticeStore {
 
     /// 重新下載。已經在下載了就等那一次，不會同時下載兩份
     func refresh() async {
+        #if CONTEST
+        return  // 比賽展示版只有虛構的公告
+        #else
         if Demo.isOn { return }  // 展示模式固定用截圖腳本放進來的公告
         if let running {
             await running.value
             // 等的那一次是換學校之前開始的：再抓一次現在這間
             if lastSchool == AppSettings.shared.schoolID { return }
         }
+        // 還沒選學校、或選了「沒有學校」：不下載
+        guard AppSettings.shared.school.hasData, !AppSettings.shared.needsOnboarding else { return }
         lastAttempt = .now
         let task = Task { await load() }
         running = task
         await task.value
         running = nil
+        #endif
     }
 
     private func load() async {

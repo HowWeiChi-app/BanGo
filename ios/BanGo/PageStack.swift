@@ -1,9 +1,9 @@
-// 三層頁面左右並排的容器：側邊欄 ｜ 時間軸 ｜ 內頁。不用系統的導覽堆疊，自己做：
+// 左右並排的頁面：分頁 ｜（分類時間軸）｜ 內頁。不用系統的導覽堆疊，自己做：
 //
-//   - 每一頁包在自己的 NavigationStack 裡，只用來放那一頁的工具列和搜尋框。
-//     工具列屬於那一頁，換頁時跟著頁面一起滑，不會像系統導覽列那樣在兩頁之間變形。
+//   - 時間軸和內頁各自包在 NavigationStack 裡，標題和工具列屬於那一頁，換頁時跟著頁面一起滑，
+//     不會像系統導覽列那樣在兩頁之間變形。
 //   - 同一個左右拖曳手勢處理兩個方向：往右拉，上面那頁跟著手指滑走，露出上一層；
-//     往左拉（只有側邊欄可以），時間軸從右邊跟著手指拉進來。
+//     往左拉（只有內頁可以），比較新的那則從右邊跟著手指拉進來。
 //   - 被蓋住的那頁往左移 30%、變暗一點；移動中的那頁有螢幕形狀的圓角，外面一圈 1pt 亮邊，左邊緣有陰影。
 //     亮邊畫在頁面「外面」（往外 1pt），不是貼在內側。
 //   - 陰影：深色模式黑色 40%、淺色模式黑色 15%，半徑 5。
@@ -28,20 +28,23 @@ struct PageStack: View {
 
     var body: some View {
         ZStack {
-            page(Router.Depth.sidebar) {
-                NavigationStack { SidebarView() }
+            page(0) { RootTabs() }
+            if let category = router.category {
+                page(Router.categoryDepth) {
+                    NoticeTimeline(filter: category)
+                        .id(category)  // 換了分類就是新的時間軸，從最上面開始
+                }
+                // 從內頁的標籤跳過來時，它直接在內頁底下出現，不要淡入
+                .transition(.identity)
             }
-            page(Router.Depth.timeline) {
-                NavigationStack { NoticeTimeline(filter: router.filter) }
-                    .id(router.filter)  // 換了分類就是新的時間軸，從最上面開始
-                    // 搜尋列蓋在工具列的位置：NavigationStack 的最上緣就是工具列那一排的上緣
-                    .overlay(alignment: .top) { SearchBar() }
+            if let schoolPage = router.schoolPage {
+                page(Router.categoryDepth) { SchoolSubpage(page: schoolPage) }.transition(.identity)
             }
             // 內頁：目前這則，加上停在右邊外面、等著被往左拉進來的上面那則（比較新的）。
             // 用公告的 id 當身分：放手換過去時，拉進來那頁就是同一個畫面，不會重排、文字不會跳
             ForEach(articlePages) { notice in
                 let incoming = notice.id != router.article?.id
-                page(incoming ? Router.Depth.article + 1 : Router.Depth.article) {
+                page(incoming ? router.articleDepth + 1 : router.articleDepth) {
                     NoticeDetailView(notice: notice)
                 }
             }
@@ -94,8 +97,8 @@ struct PageStack: View {
     // MARK: - 拖曳
 
     private func canBegin(_ towardRight: Bool) -> Bool {
-        guard !settling, router.zoomed == nil else { return false }
-        return towardRight ? router.depth > Router.Depth.sidebar : router.hasForward
+        guard !settling, router.zoomed == nil, router.menu == nil else { return false }
+        return towardRight ? router.depth > 0 : router.hasForward
     }
 
     private func dragged(_ translation: CGFloat, _ towardRight: Bool) {
@@ -133,7 +136,7 @@ struct PageFrame: ViewModifier, Animatable {
     var x: CGFloat
     var dim: CGFloat
     /// 畫面寬度：頁面整個推到螢幕右邊外面（x ≥ 寬度）時就不畫亮邊和陰影，
-    /// 不然停在右邊外面的時間軸，外圈 1pt 的亮邊和陰影會貼著側邊欄的右邊露出來
+    /// 不然停在右邊外面的那頁，外圈 1pt 的亮邊和陰影會貼著目前這頁的右邊露出來
     var width: CGFloat
     @Environment(\.displayScale) private var scale
     @State private var safeArea = EdgeInsets()
@@ -156,7 +159,7 @@ struct PageFrame: ViewModifier, Animatable {
             .overlay {
                 Color.black.opacity(dim).ignoresSafeArea().allowsHitTesting(false)
             }
-            // 裁圓角：不能用 mask —— 外面那層（三層頁面）跟裡面那層（內頁換則）都用 mask 疊在一起時，
+            // 裁圓角：不能用 mask —— 外面那層（並排的頁面）跟裡面那層（內頁換則）都用 mask 疊在一起時，
             // 被拉進來的那則內文不會畫出來，只看得到工具列。
             // 用 clipShape，但裁切範圍往上下延伸到狀態列、底部橫條那塊（不然那兩塊會被切成黑邊）
             .clipShape(ScreenShape(radius: moving ? Self.screenCorner : 0,

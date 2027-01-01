@@ -144,18 +144,6 @@ class NoticeStore extends ChangeNotifier {
         _ => TagName.display(SourceStyle.name(filter.name)),
       };
 
-  String subtitle(NoticeFilter filter) {
-    switch (filter.kind) {
-      case 'mine':
-        return L('訂閱 ${subscribed.length} 個類別', '${subscribed.length} subscriptions');
-      case 'all':
-        return showUnrelated ? L('所有公告', 'Every notice') : L('跟學生有關的公告', 'Notices for students');
-      default:
-        final count = notices(filter).length;
-        return L('$count 則公告', '$count notices');
-    }
-  }
-
   bool isSubscribed(String name) => subscribed.contains(name);
 
   void setSubscribed(String name, bool on) {

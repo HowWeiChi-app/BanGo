@@ -57,7 +57,7 @@ done
 echo "App 名稱已更新"
 
 # 4. App 圖示：全畫幅的 adaptive icon（Android 8 以上）和舊版用的方形圖示，都在 tool/icon/，
-#    蓋掉 flutter create 的預設圖示。圖是 tool/make_android_icon.swift 從 iPhone 版的圖示產生的
+#    蓋掉 flutter create 的預設圖示。圖是 tool/make_android_icon.swift 從 tool/icon_source.png 產生的
 for dir in tool/icon/mipmap-*; do
   mkdir -p "android/app/src/main/res/$(basename "$dir")"
   cp "$dir"/* "android/app/src/main/res/$(basename "$dir")/"

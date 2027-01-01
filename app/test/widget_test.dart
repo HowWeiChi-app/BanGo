@@ -3,8 +3,8 @@
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bango/ink.dart';
 import 'package:bango/settings.dart';
-import 'package:bango/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -25,15 +25,7 @@ void main() {
     expect(School.all.map((s) => s.cacheKey).toSet().length, School.all.length);
   });
 
-  testWidgets('Groove 是兩條 1px 的線', (tester) async {
-    await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: Theme(
-      data: ThemeData(extensions: [Palette(AppTheme.all.first, false)]),
-      child: const Center(child: SizedBox(width: 100, child: Groove())),
-    )));
-    expect(tester.getSize(find.byType(Groove)).height, 2);
-  });
-
-  testWidgets('淺色模式工具列的硬邊：亮線是亮的、暗線很淡，不是一條黑線', (tester) async {
+  testWidgets('墨線卡片：底色是卡片色，右下角有實心陰影', (tester) async {
     final key = GlobalKey();
     final palette = Palette(AppTheme.all.first, false);
     await tester.pumpWidget(Directionality(
@@ -44,21 +36,21 @@ void main() {
           alignment: Alignment.topLeft,
           child: RepaintBoundary(
             key: key,
-            child: SizedBox(width: 400, child: ColoredBox(color: palette.paper, child: const TopBar(solid: true))),
+            child: ColoredBox(color: palette.paper, child: const InkBox(child: SizedBox(width: 200, height: 100))),
           ),
         ),
       ),
     ));
-    await tester.pumpAndSettle();
     final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final bytes = await tester.runAsync(() async {
+    final (bytes, width, height) = (await tester.runAsync(() async {
       final image = await boundary.toImage();
       final data = await image.toByteData();
+      final result = (data!, image.width, image.height);
       image.dispose();
-      return data!;
-    });
-    int red(int y) => bytes!.getUint8((y * 400 + 200) * 4);
-    expect(red(TopBar.height.toInt()), greaterThan(240)); // 亮線
-    expect(red(TopBar.height.toInt() + 1), inInclusiveRange(200, 230)); // 暗線：紙張上疊 15% 黑
+      return result;
+    }))!;
+    int red(int x, int y) => bytes.getUint8((y * width + x) * 4);
+    expect(red(100, 50), closeTo(palette.cardFill.r * 255, 2)); // 中間：卡片底色
+    expect(red(100, height - 2), lessThan(90)); // 最下面：陰影是深的
   });
 }

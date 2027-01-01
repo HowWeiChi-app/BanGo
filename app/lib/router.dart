@@ -1,5 +1,5 @@
-// 記住目前在第幾層、每一層放什麼；任何畫面都可以叫它換頁。跟 iPhone 版 ContentView.swift 的 Router 一樣：
-//   側邊欄（0）｜ 時間軸（1）｜ 內頁（2）三層左右並排，沒有下方分頁列。
+// 記住目前在哪個分頁、第幾層、每一層放什麼；任何畫面都可以叫它換頁。跟 iPhone 版 ContentView.swift 的 Router 一樣：
+//   最底層是五個分頁，點進去的頁面從右邊疊上來，蓋住分頁列：分頁 ｜（分類時間軸）｜ 內頁
 
 import 'dart:async';
 
@@ -40,78 +40,129 @@ class ZoomImage {
   final Object? raw; // ui.Image
 }
 
-/// 每一頁在第幾層
-abstract final class Depth {
-  static const sidebar = 0, timeline = 1, article = 2;
+/// 最底層的五個分頁
+enum RootTab {
+  mine(NoticeFilter.mine),
+  all(NoticeFilter.all),
+  homework(null), // 作業：跟 iPhone 代理人分頁同一個位置
+  browse(null),
+  settings(null);
+
+  const RootTab(this.filter);
+
+  /// 這個分頁本身就是時間軸的話，是哪一種公告
+  final NoticeFilter? filter;
 }
 
-class AppRouter extends ChangeNotifier {
+/// 設定的子頁：訂閱的類別、訂閱的主題、顯示內容
+enum SettingsSection { categories, topics, display }
 
-  int depth = Depth.timeline; // 打開 App 時直接停在時間軸
-  NoticeFilter filter = NoticeFilter.mine; // 回到側邊欄後還記得，往左拉就回到這個分類
+class AppRouter extends ChangeNotifier {
+  AppRouter({this.tab = RootTab.mine});
+
+  RootTab tab;
+
+  /// 目前看到的是第幾層：0 是分頁
+  int depth = 0;
+
+  /// 從「分類」或內頁的標籤打開的那一類；沒有打開時是 null
+  NoticeFilter? category;
+  SettingsSection? settingsPage; // 從「設定」打開的子頁，跟分類時間軸一樣在第 1 層
   Notice? article; // 內頁顯示哪一則
 
-  String? lastOpened; // 最後看的那則公告：時間軸上用灰色卡片標出來
+  /// 分類時間軸固定在第 1 層
+  static const categoryDepth = 1;
+
+  /// 內頁疊在打開它的時間軸上面：從分頁點進來是第 1 層，從分類時間軸點進來是第 2 層
+  int get articleDepth => category == null ? 1 : 2;
+  bool get onArticle => article != null && depth == articleDepth;
+
+  String? lastOpened; // 最後看的那則公告：時間軸上左邊用主色短條標出來
   RowMenuRequest? rowMenu;
   ZoomRequest? zoomed;
-  bool searching = false;
-  String searchQuery = '';
   String? toast;
   List<Notice> readingList = []; // 點進內頁時那個時間軸上的公告（由新到舊），內頁往左滑換到上面那則用
 
   /// 時間軸要不要把 lastOpened 捲到中間（打開公告、內頁換則時）
   int scrollRequest = 0;
 
+  /// 再點一次目前的分頁：那一頁捲回最上面
+  int reselected = 0;
+
   void _changed() => notifyListeners();
 
-  /// 從側邊欄打開一種公告的時間軸
+  void selectTab(RootTab next) {
+    if (next == tab) {
+      reselected++;
+    } else {
+      tab = next;
+    }
+    _changed();
+  }
+
+  /// 這個時間軸是不是正在看（或被內頁蓋住）的那個
+  bool isCurrent(NoticeFilter filter, RootTab? root) => category == null ? root == tab : root == null && category == filter;
+
+  /// 從「分類」打開一種公告的時間軸
   void openFilter(NoticeFilter f) {
-    if (depth != Depth.sidebar) return; // 連點兩下不會出事
-    filter = f;
-    searching = false;
-    searchQuery = '';
-    depth = Depth.timeline;
+    if (depth != 0) return; // 連點兩下不會出事
+    settingsPage = null;
+    category = f;
+    depth = categoryDepth;
+    _changed();
+  }
+
+  /// 從「設定」打開子頁
+  void openSettings(SettingsSection page) {
+    if (depth != 0) return;
+    category = null;
+    settingsPage = page;
+    depth = categoryDepth;
     _changed();
   }
 
   /// 從時間軸打開一則公告
   void openNotice(Notice notice, List<Notice> list) {
-    if (depth != Depth.timeline) return;
+    // 分類時間軸還在滑走的時候就點了分頁上的公告：先拿掉它，內頁才會疊在對的那一層
+    if (depth == 0) {
+      category = null;
+      settingsPage = null;
+    }
+    if (depth != articleDepth - 1) return;
     readingList = list;
     lastOpened = notice.id;
     article = notice;
-    depth = Depth.article;
+    depth = articleDepth;
     scrollRequest++;
     _changed();
   }
 
   /// 回到上一層
   void back() {
-    if (depth <= Depth.sidebar) return;
-    if (depth == Depth.timeline) {
-      searching = false;
-      searchQuery = '';
-    }
+    if (depth == 0) return;
     depth--;
     _changed();
   }
 
-  /// 換頁動畫跑完：內頁已經滑走了，不用留著
+  /// 換頁動畫跑完：已經滑走的頁面不用留著
   void pageSettled() {
-    if (depth < Depth.article && article != null) {
-      article = null;
-      _changed();
+    if (_cleanUp()) _changed();
+  }
+
+  bool _cleanUp() {
+    final hadArticle = article != null, hadCategory = category != null || settingsPage != null;
+    if (depth < articleDepth) article = null;
+    if (depth < categoryDepth) {
+      category = null;
+      settingsPage = null;
     }
+    return hadArticle != (article != null) || hadCategory != (category != null || settingsPage != null);
   }
 
   /// 拖曳放手後，直接設定停在哪一層（動畫由拖曳那邊負責）
   void settle(int newDepth) {
     depth = newDepth;
-    if (depth < Depth.timeline) {
-      searching = false;
-      searchQuery = '';
-    }
-    if (depth < Depth.article) article = null;
+    _cleanUp();
     _changed();
   }
 
@@ -123,51 +174,35 @@ class AppRouter extends ChangeNotifier {
     return i > 0 ? readingList[i - 1] : null;
   }
 
-  /// 這一層往左拉，有沒有下一頁：側邊欄拉回時間軸；內頁拉進上面那則（比較新的）公告
-  bool get hasForward => depth == Depth.sidebar || (depth == Depth.article && newer != null);
+  /// 這一層往左拉，有沒有下一頁：只有內頁有，拉進上面那則（比較新的）公告
+  bool get hasForward => onArticle && newer != null;
 
   /// 往左拉到下一頁放手後，直接換過去
   void settleForward() {
     final next = newer;
-    if (depth == Depth.article && next != null) {
-      article = next; // 還是在內頁這一層，只是換成上面那則
-      lastOpened = next.id; // 時間軸的灰色卡片跟著換到這則
-      scrollRequest++;
-      _changed();
-    } else {
-      settle(depth + 1);
-    }
-  }
-
-  /// 從內頁點分類／主題：直接回到那一類的時間軸
-  void jump(NoticeFilter f) {
-    if (depth != Depth.article) return;
-    filter = f;
-    searching = false;
-    searchQuery = '';
-    depth = Depth.timeline;
+    if (next == null) return;
+    article = next; // 還是在內頁這一層，只是換成上面那則
+    lastOpened = next.id; // 時間軸的標記跟著換到這則
+    scrollRequest++;
     _changed();
   }
 
-  /// 設定裡換了學校：舊學校的分類、內頁都不適用了，回到「我的公告」
+  /// 從內頁點分類／主題：內頁滑走，底下就是那一類的時間軸
+  void jump(NoticeFilter f) {
+    if (!onArticle) return;
+    category = f;
+    depth = categoryDepth;
+    _changed();
+  }
+
+  /// 換了學校：舊學校的分類、內頁都不適用了
   void schoolChanged() {
-    filter = NoticeFilter.mine;
+    depth = 0;
+    category = null;
+    settingsPage = null;
     article = null;
     readingList = [];
     lastOpened = null;
-    searching = false;
-    searchQuery = '';
-    _changed();
-  }
-
-  void setSearching(bool on) {
-    searching = on;
-    if (!on) searchQuery = '';
-    _changed();
-  }
-
-  void setQuery(String q) {
-    searchQuery = q;
     _changed();
   }
 

@@ -1,102 +1,111 @@
-// 主畫面：參考 RSS 閱讀器的結構，沒有下方分頁列，三層頁面左右並排：
-//   側邊欄 ｜ 公告時間軸 ｜ 公告內頁 →（原文：App 裡的 Safari）
-// 不用系統的導覽堆疊（NavigationStack 一層推一層），改成自己的並排頁面（PageStack.swift）：
-//   - 往右拉回上一層、往左拉到下一層，頁面都跟著手指走
+// 主畫面。最底層是五個分頁（RootTabs.swift），點進去的頁面從右邊疊上來：
+//   分頁 ｜（分類時間軸）｜ 公告內頁 →（原文：App 裡的 Safari）
+// 疊上來的頁面會蓋住分頁列。不用系統的導覽堆疊（NavigationStack 一層推一層），用自己的並排頁面（PageStack.swift）：
+//   - 往右拉回上一層，頁面跟著手指走；在內頁往左拉，換到時間軸上面那則（比較新的）公告
 //   - 每一頁有自己的工具列，換頁時工具列跟著頁面一起滑，不會在兩頁之間變形
 //   - 移動中的頁面外圈有一圈亮邊和陰影
-// 在側邊欄往左拉，回到上次看的分類；在內頁往左拉，換到時間軸上面那則（比較新的）公告。
-// 設定從側邊欄左上角彈出。
-// 打開 App 時直接停在「我的公告」的時間軸，按左上角的側邊欄按鈕回到側邊欄。
 
 import SwiftUI
 
-/// 記住目前在第幾層、每一層放什麼；任何畫面都可以叫它換頁
+/// 記住目前在哪個分頁、第幾層、每一層放什麼；任何畫面都可以叫它換頁
 @Observable
 final class Router {
-    /// 每一頁在第幾層：側邊欄是最底層 0，時間軸 1，內頁 2
-    enum Depth {
-        static let sidebar = 0, timeline = 1, article = 2
-    }
-
-    /// 目前看到的是第幾層
-    private(set) var depth = Depth.timeline  // 打開 App 時直接停在時間軸
-    /// 時間軸顯示哪一種公告。回到側邊欄後還記得，往左拉就回到這個分類
-    private(set) var filter: NoticeFilter = .mine
+    /// 最底層選了哪個分頁
+    var tab: RootTab = Demo.tab ?? .mine
+    /// 目前看到的是第幾層：0 是分頁
+    private(set) var depth = 0
+    /// 從「分類」或內頁的標籤打開的那一類；沒有打開時是 nil
+    private(set) var category: NoticeFilter?
+    /// 從代理人頁「學校」卡片打開的子頁（行事曆、課表、學習歷程）
+    private(set) var schoolPage: SchoolPage?
     /// 內頁顯示哪一則；沒有點進內頁時是 nil
     private(set) var article: Notice?
 
+    /// 分類時間軸固定在第 1 層
+    static let categoryDepth = 1
+    /// 內頁疊在打開它的時間軸上面：從分頁點進來是第 1 層，從分類時間軸點進來是第 2 層
+    var articleDepth: Int { category == nil ? 1 : 2 }
+
     var zoomed: ZoomedImage?          // 正在放大的圖片，任何頁面點圖片都設定這個
-    var lastOpened: Notice.ID?        // 最後看的那則公告：時間軸上用灰色卡片標出來
-    var rowMenu: RowMenu?             // 長按時間軸跳出選單的那一則
-    var searching = false             // 時間軸正在搜尋（搜尋列蓋在工具列上）
-    var searchQuery = ""
+    var lastOpened: Notice.ID?        // 最後看的那則公告：時間軸上左邊用主色短條標出來
+    var menu: PopMenu?                // 正在跳出來的選單
+    var closeMorph: (() -> Void)?     // 右上角的膠囊展開著時，收起它
     var toast: String?                // 畫面下方短暫出現的提示，例如「已複製連結」
     var readingList: [Notice] = []    // 點進內頁時那個時間軸上的公告（由新到舊），內頁往左滑換到上面那則用
 
     /// 換頁動畫：不彈跳，乾脆
     static let animation = Animation.spring(duration: 0.35, bounce: 0)
 
-    /// 從側邊欄打開一種公告的時間軸
+    /// 目前露在最上面（或被內頁蓋住）的時間軸是不是這一種
+    func isCurrent(_ filter: NoticeFilter, tab: RootTab?) -> Bool {
+        if let category { return tab == nil && category == filter }
+        return tab == self.tab
+    }
+
+    /// 從「分類」打開一種公告的時間軸
     func open(_ filter: NoticeFilter) {
-        guard depth == Depth.sidebar else { return }  // 連點兩下不會出事
-        self.filter = filter
-        searching = false
-        searchQuery = ""
-        withAnimation(Self.animation) { depth = Depth.timeline }
+        guard depth == 0 else { return }  // 連點兩下不會出事
+        schoolPage = nil
+        category = filter
+        withAnimation(Self.animation) { depth = Self.categoryDepth }
+    }
+
+    /// 從「學校」卡片打開子頁
+    func open(_ page: SchoolPage) {
+        guard depth == 0 else { return }
+        category = nil
+        schoolPage = page
+        withAnimation(Self.animation) { depth = Self.categoryDepth }
     }
 
     /// 從時間軸打開一則公告
     func open(_ notice: Notice, in list: [Notice]) {
-        guard depth == Depth.timeline else { return }
+        // 分類時間軸還在滑走的時候就點了分頁上的公告：先拿掉它，內頁才會疊在對的那一層
+        if depth == 0 { category = nil; schoolPage = nil }
+        guard depth == articleDepth - 1 else { return }
         readingList = list
         lastOpened = notice.id
         // 收鍵盤（從搜尋結果點進來時）：系統記得誰在打字，打開原文再關掉會把鍵盤叫回來
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         article = notice
-        withAnimation(Self.animation) { depth = Depth.article }
+        withAnimation(Self.animation) { depth = articleDepth }
     }
 
-    /// 從內頁點分類／主題：直接回到那一類的時間軸
+    /// 從內頁點分類／主題：內頁滑走，底下就是那一類的時間軸
     func jump(to filter: NoticeFilter) {
-        guard depth == Depth.article else { return }
-        self.filter = filter
-        searching = false
-        searchQuery = ""
-        withAnimation(Self.animation) { depth = Depth.timeline } completion: { [self] in
-            if depth < Depth.article { article = nil }
-        }
+        guard article != nil, depth == articleDepth else { return }
+        withAnimation(Self.animation) {
+            category = filter
+            depth = Self.categoryDepth
+        } completion: { [self] in cleanUp() }
     }
 
-    /// 設定裡換了學校：舊學校的分類、內頁都不適用了，回到「我的公告」
+    /// 設定裡換了學校：舊學校的分類、內頁都不適用了
     func schoolChanged() {
-        filter = .mine
+        depth = 0
+        category = nil
+        schoolPage = nil
         article = nil
         readingList = []
         lastOpened = nil
-        searching = false
-        searchQuery = ""
     }
 
     /// 回到上一層
     func back() {
-        guard depth > Depth.sidebar else { return }
-        if depth == Depth.timeline { searching = false; searchQuery = "" }  // 離開時間軸就收起搜尋
-        withAnimation(Self.animation) { depth -= 1 } completion: { [self] in
-            if depth < Depth.article { article = nil }  // 內頁已經滑走了，不用留著
-        }
+        guard depth > 0 else { return }
+        withAnimation(Self.animation) { depth -= 1 } completion: { [self] in cleanUp() }
     }
 
     /// 拖曳放手後，直接設定停在哪一層（動畫由拖曳那邊負責）
     func settle(at newDepth: Int) {
         depth = newDepth
-        if depth < Depth.timeline { searching = false; searchQuery = "" }
-        if depth < Depth.article { article = nil }
+        cleanUp()
     }
 
-    /// 收起搜尋列，清空關鍵字
-    func closeSearch() {
-        withAnimation(.spring(duration: 0.3, bounce: 0)) { searching = false }
-        searchQuery = ""
+    /// 已經滑走的頁面不用留著
+    private func cleanUp() {
+        if depth < articleDepth { article = nil }
+        if depth < Self.categoryDepth { category = nil; schoolPage = nil }
     }
 
     /// 顯示一下提示，1.5 秒後自己消失
@@ -115,18 +124,14 @@ final class Router {
         return readingList[index - 1]
     }
 
-    /// 這一層往左拉，有沒有下一頁可以拉進來：
-    /// 側邊欄拉回時間軸；內頁拉進上面那則（比較新的）公告
-    var hasForward: Bool { depth == Depth.sidebar || (depth == Depth.article && newer != nil) }
+    /// 這一層往左拉，有沒有下一頁可以拉進來：只有內頁有，拉進上面那則（比較新的）公告
+    var hasForward: Bool { depth == articleDepth && newer != nil }
 
     /// 往左拉到下一頁放手後，直接換過去（動畫由拖曳那邊負責）
     func settleForward() {
-        if depth == Depth.article, let next = newer {
-            article = next          // 還是在內頁這一層，只是換成上面那則
-            lastOpened = next.id    // 時間軸的灰色卡片跟著換到這則
-        } else {
-            settle(at: depth + 1)
-        }
+        guard let next = newer else { return }
+        article = next          // 還是在內頁這一層，只是換成上面那則
+        lastOpened = next.id    // 時間軸的標記跟著換到這則
     }
 }
 
@@ -134,15 +139,30 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store = NoticeStore()
     @State private var router = Router()
+    @State private var agent = AgentStore()
+    @State private var classroom = ClassroomStore()
+    @State private var homework = HomeworkStore.shared
+    @State private var calendar = SchoolCalendarStore()
+    @State private var timetable = TimetableStore()
+    @State private var portfolio = PortfolioStore()
+    @State private var study = StudyPlanStore()
+    @State private var closure = ClosureStore()
+
+    private var needsPick: Bool { AppSettings.shared.needsOnboarding }
 
     var body: some View {
         ZStack {
             PageStack()
+                .accessibilityHidden(needsPick)
             // 點圖片放大：直接蓋在 App 最上面，不是打開新畫面
             ZoomLayer()
-            // 長按時間軸的選單，也蓋在最上面
-            RowMenuLayer()
+            // 選單也蓋在最上面
+            PopMenuLayer()
             ToastLayer()
+            // 第一次打開的設定。蓋在上面而不是換掉底下：RootTabs 要一直在，才收得到換學校
+            if needsPick {
+                OnboardingView().transition(.opacity)
+            }
         }
         .tint(Color.brand)
         .font(.app(.body))  // 設定裡選的字體
@@ -151,8 +171,32 @@ struct ContentView: View {
         }
         .environment(store)
         .environment(router)
-        .task { await store.refreshIfStale() }
+        .environment(agent)
+        .environment(classroom)
+        .environment(homework)
+        .environment(calendar)
+        .environment(timetable)
+        .environment(portfolio)
+        .environment(study)
+        .environment(closure)
+        // 選完學校才下載（選之前 refresh 不做事）
+        .task(id: needsPick) { await store.refreshIfStale() }
+        // 桌面小工具：作業、課表、行事曆、年級有變就重寫給它的資料
+        .task(id: "\(homework.open)|\(timetable.table.cells)|\(timetable.table.starts)|\(timetable.table.ends)|\(calendar.file?.updated ?? "")|\(calendar.schoolID)|\(GradeSetting.shared.grade ?? 0)|\(HomeworkDay.key(.now))") {
+            WidgetBridge.update(homework: homework.open, timetable: timetable.table, calendar: calendar, grade: GradeSetting.shared.grade)
+        }
+        // 學習歷程提醒：年級、學校、行事曆、自己加的、開關有變就重排
+        .task(id: "\(GradeSetting.shared.grade ?? 0)|\(calendar.schoolID)|\(calendar.file?.updated ?? "")|\(portfolio.remind)|\(portfolio.own)") {
+            await portfolio.schedule(portfolio.deadlines(calendar: calendar.portfolioEvents(for: GradeSetting.shared.grade)))
+        }
+        // 行事曆跟著學校換；停課消息看學校所在的縣市
+        .task(id: "\(AppSettings.shared.schoolID)|\(needsPick)") {
+            guard !needsPick else { return }
+            await calendar.refreshIfStale(AppSettings.shared.school)
+            await closure.refresh(county: AppSettings.shared.school.county, force: true)
+        }
         .preferredColorScheme(Demo.isOn ? (Demo.isDark ? .dark : .light) : nil)
+        .onAppear { AppSettings.shared.applyAppearance() }
         .task {
             guard let title = Demo.openTitle,
                   let notice = store.semesterNotices.first(where: { $0.title.hasPrefix(title) }) else { return }
@@ -160,7 +204,15 @@ struct ContentView: View {
         }
         // 從背景回到 App 也更新；10 分鐘內更新過就不重複下載
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refreshIfStale() } }
+            if phase == .active {
+                Task { await store.refreshIfStale() }
+                Task { await classroom.refreshIfStale() }
+                homework.load()  // 捷徑在背景記的作業
+                if !needsPick {
+                    Task { await calendar.refreshIfStale(AppSettings.shared.school) }
+                    Task { await closure.refresh(county: AppSettings.shared.school.county) }
+                }
+            }
         }
     }
 }

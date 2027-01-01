@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 跟桌面小工具共用一個資料夾：App 把今天的課、作業、行事曆寫成 widget.json，小工具讀它 -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.io.github.howweichi.bango</string>
+	</array>
+</dict>
+</plist>

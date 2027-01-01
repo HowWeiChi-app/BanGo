@@ -47,12 +47,12 @@ jobs:
       - name: 跑測試
         run: flutter test
 
-      - name: 編譯 APK
-        run: flutter build apk --release
+      - name: 編譯 APK（只包 arm64）
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64 -P force-version-code-ignoring-abi=true
 
       - name: 上傳 APK
         uses: actions/upload-artifact@v4
         with:
           name: bango-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           retention-days: 30

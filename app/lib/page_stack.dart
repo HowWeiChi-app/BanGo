@@ -1,18 +1,19 @@
-// 三層頁面左右並排的容器：側邊欄 ｜ 時間軸 ｜ 內頁。跟 iPhone 版 PageStack.swift 同一套規則：
+// 左右並排的頁面：分頁 ｜（分類時間軸）｜ 內頁。跟 iPhone 版 PageStack.swift 同一套規則：
 //   - 同一個左右拖曳手勢處理兩個方向：往右拉，上面那頁跟著手指滑走，露出上一層；
-//     往左拉（側邊欄，或內頁有比較新的那則時），下一頁從右邊跟著手指拉進來。
-//   - 被蓋住的那頁往左移 30%、變暗一點；移動中的那頁有圓角、外面一圈 1px 的邊、陰影。
+//     往左拉（內頁有比較新的那則時），那一則從右邊跟著手指拉進來。
+//   - 被蓋住的那頁往左移 30%、變暗一點；移動中的那頁外面一圈 1px 的邊、陰影。
 //   - 放手時，拉的距離加上甩的速度超過畫面三分之一就換頁，不然彈回去。
 //
-// 位置用一個數字 pos 表示：1 = 停在時間軸，1.5 = 時間軸往右拉開一半，2.3 = 內頁上面那則拉進來 30%。
+// 位置用一個數字 pos 表示：1 = 停在第 1 層，0.5 = 第 1 層往右拉開一半，1.3 = 內頁上面那則拉進來 30%。
 
 import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
 import 'article_page.dart';
+import 'root_tabs.dart';
 import 'router.dart';
 import 'settings.dart';
-import 'sidebar_page.dart';
+import 'settings_page.dart';
 import 'timeline_page.dart';
 
 class PageStack extends StatefulWidget {
@@ -25,7 +26,8 @@ class PageStack extends StatefulWidget {
 class _PageStackState extends State<PageStack> with SingleTickerProviderStateMixin {
   late final AnimationController _pos;
   late AppRouter _router;
-  int _shownDepth = Depth.timeline; // pos 現在要停的那一層
+  late int _shownDepth; // pos 現在要停的那一層
+  late int _articleDepth; // 內頁在第幾層
   String? _shownArticle;
 
   // 拖曳中
@@ -41,6 +43,7 @@ class _PageStackState extends State<PageStack> with SingleTickerProviderStateMix
     _router = AppScope.of(context, listen: false).router;
     _pos = AnimationController.unbounded(vsync: this, value: _router.depth.toDouble());
     _shownDepth = _router.depth;
+    _articleDepth = _router.articleDepth;
     _router.addListener(_routerChanged);
   }
 
@@ -62,6 +65,12 @@ class _PageStackState extends State<PageStack> with SingleTickerProviderStateMix
         if (mounted && _router.article?.id == articleId) setState(() => _preload = true);
       });
     }
+    // 從分頁上的內頁點標籤：分類時間軸插在內頁底下，內頁從第 1 層變成第 2 層，位置跟著換算
+    if (_router.article != null && _articleDepth < _router.articleDepth) {
+      _pos.value += _router.articleDepth - _articleDepth;
+      _shownDepth += _router.articleDepth - _articleDepth;
+    }
+    _articleDepth = _router.articleDepth;
     if (_router.depth != _shownDepth && !_settling && _direction == null) {
       _shownDepth = _router.depth;
       _pos.animateTo(_shownDepth.toDouble(), duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic)
@@ -85,7 +94,7 @@ class _PageStackState extends State<PageStack> with SingleTickerProviderStateMix
       if (_translation == 0) return;
       final towardRight = _translation > 0;
       // 方向在開始時就決定了：往右要有上一層，往左要有下一頁
-      if (towardRight ? _router.depth <= Depth.sidebar : !_router.hasForward) {
+      if (towardRight ? _router.depth == 0 : !_router.hasForward) {
         _ignoreDrag = true;
         return;
       }
@@ -140,11 +149,15 @@ class _PageStackState extends State<PageStack> with SingleTickerProviderStateMix
     return LayoutBuilder(builder: (context, box) {
       final width = box.maxWidth;
       final pages = <(int, Widget)>[
-        (Depth.sidebar, const SidebarPage(key: ValueKey('sidebar'))),
-        (Depth.timeline, TimelinePage(key: ValueKey(('timeline', router.filter)), filter: router.filter)),
+        (0, const RootTabs(key: ValueKey('tabs'))),
+        // 換了分類就是新的時間軸，從最上面開始
+        if (router.category case final category?)
+          (AppRouter.categoryDepth, TimelinePage(key: ValueKey(('timeline', category)), filter: category)),
+        if (router.settingsPage case final section?)
+          (AppRouter.categoryDepth, SettingsSubpage(key: ValueKey(section), section: section)),
         // 內頁用公告的網址當身分：往左拉進來的那則放手換過去時，是同一個畫面，不會重排
-        if (article != null) (Depth.article, ArticlePage(key: ValueKey(article.id), notice: article)),
-        if (showIncoming) (Depth.article + 1, ArticlePage(key: ValueKey(newer.id), notice: newer)),
+        if (article != null) (router.articleDepth, ArticlePage(key: ValueKey(article.id), notice: article)),
+        if (showIncoming) (router.articleDepth + 1, ArticlePage(key: ValueKey(newer.id), notice: newer)),
       ];
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -177,7 +190,7 @@ class _PageStackState extends State<PageStack> with SingleTickerProviderStateMix
   }
 }
 
-/// 把一頁放到 x 的位置。移動中的頁面：直角、外面一圈 1px 的邊、陰影；被蓋住的頁面變暗
+/// 把一頁放到 x 的位置。移動中的頁面：外面一圈 1px 的邊、陰影；被蓋住的頁面變暗
 class _PageFrame extends StatelessWidget {
   const _PageFrame({super.key, required this.x, required this.width, required this.hidden, required this.interactive, required this.child});
   final double x;

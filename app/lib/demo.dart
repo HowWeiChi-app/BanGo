@@ -8,6 +8,9 @@ const demoOn = bool.fromEnvironment('DEMO');
 /// 一開始就打開標題以這段文字開頭的公告
 const demoOpen = String.fromEnvironment('DEMO_OPEN');
 
+/// 一開始停在哪個分頁：mine、all、browse、settings
+const demoTab = String.fromEnvironment('DEMO_TAB');
+
 const _notices = String.fromEnvironment('DEMO_NOTICES');
 
 /// 編進展示版的 notices.json

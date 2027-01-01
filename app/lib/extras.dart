@@ -312,18 +312,6 @@ class _NoticeExtrasState extends State<NoticeExtras> {
     });
   }
 
-  Widget _header(String title) {
-    final p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(top: 32, bottom: 14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Groove(length: double.infinity),
-        const SizedBox(height: 14),
-        Text(title, style: AppText.title3.copyWith(fontWeight: FontWeight.w700, color: p.ink)),
-      ]),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -339,19 +327,22 @@ class _NoticeExtrasState extends State<NoticeExtras> {
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (extras.files.isNotEmpty) ...[
-        _header(L('參考資料', 'Attachments')),
-        for (final (i, file) in extras.files.indexed) ...[
-          if (i > 0) const Padding(padding: EdgeInsets.symmetric(vertical: 18), child: Groove(length: double.infinity)),
-          _AttachmentView(file: file),
-        ],
+        const SizedBox(height: 18),
+        ArticleSection(title: L('參考資料', 'Attachments'), children: [
+          for (final (i, file) in extras.files.indexed) ...[
+            if (i > 0) const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: InkDivider()),
+            _AttachmentView(file: file),
+          ],
+        ]),
       ],
       if (extras.links.isNotEmpty) ...[
-        _header(L('參考網站', 'Links')),
-        for (final link in extras.links)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: LinkLabel(icon: Icons.link, text: link.title, onTap: () => openWeb(link.url.toString())),
-          ),
+        const SizedBox(height: 18),
+        ArticleSection(title: L('參考網站', 'Links'), children: [
+          for (final (i, link) in extras.links.indexed) ...[
+            if (i > 0) const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: InkDivider()),
+            LinkLabel(icon: Icons.link, text: link.title, onTap: () => openWeb(link.url.toString())),
+          ],
+        ]),
       ],
     ]);
   }
@@ -490,7 +481,6 @@ class _PdfPageImageState extends State<_PdfPageImage> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final router = AppScope.of(context).router;
     final image = _image;
     return Semantics(
@@ -502,17 +492,11 @@ class _PdfPageImageState extends State<_PdfPageImage> {
           opacity: router.zoomed?.sourceId == this ? 0 : 1,
           child: AspectRatio(
             aspectRatio: widget.pages.ratio(widget.index),
-            child: Container(
-              foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: p.edgeDark)),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ColoredBox(
-                  color: Colors.white,
-                  child: image == null
-                      ? const SizedBox.expand()
-                      : RawImage(image: image, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
-                ),
-              ),
+            child: InkFrame(
+              color: Colors.white,
+              child: image == null
+                  ? const SizedBox.expand()
+                  : RawImage(image: image, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
             ),
           ),
         ),

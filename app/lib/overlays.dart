@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app_scope.dart';
+import 'ink.dart';
 import 'models.dart';
+import 'root_tabs.dart';
 import 'router.dart';
 import 'settings.dart';
 import 'widgets.dart';
@@ -24,7 +26,7 @@ class _RowMenuLayerState extends State<RowMenuLayer> with SingleTickerProviderSt
 
   static const _gap = 8.0;
   static const _width = 240.0;
-  static const _height = 3 * 46.0 + 2;
+  static const _height = 3 * 46.0;
 
   @override
   void dispose() {
@@ -98,25 +100,18 @@ class _RowMenuLayerState extends State<RowMenuLayer> with SingleTickerProviderSt
           icon: icon,
           onTap: () => _close(action),
         );
-    Widget divider() => Padding(padding: const EdgeInsets.only(left: 16), child: Container(height: 1, color: p.edgeDark));
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Color.lerp(p.paper, Colors.white, p.dark ? 0.1 : 0.7),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: p.edgeDark),
-        ),
+    return DecoratedBox(
+      decoration: inkDecoration(p, radius: 22),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: inkShape(22)),
         child: Material(
           type: MaterialType.transparency,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             item(L('閱讀原文', 'Open Original'), Icons.explore_outlined, () => openWeb(notice.url)),
-            divider(),
             item(L('複製連結', 'Copy Link'), Icons.link, () {
               Clipboard.setData(ClipboardData(text: notice.url));
               router.showToast(L('已複製連結', 'Link Copied'));
             }),
-            divider(),
             item(L('分享…', 'Share…'), Icons.ios_share, () {
               if (url != null) SharePlus.instance.share(ShareParams(uri: url, subject: notice.title));
             }),
@@ -145,8 +140,9 @@ class _MenuItem extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
+            SizedBox(width: 20, child: Icon(icon, size: 18, color: p.ink)),
+            const SizedBox(width: 10),
             Expanded(child: Text(title, style: AppText.body.copyWith(color: p.ink))),
-            Icon(icon, size: 20, color: p.inkSecondary),
           ]),
         ),
       ),
@@ -167,7 +163,7 @@ class ToastLayer extends StatelessWidget {
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
-          padding: EdgeInsets.only(bottom: 12 + MediaQuery.paddingOf(context).bottom),
+          padding: EdgeInsets.only(bottom: 12 + MediaQuery.paddingOf(context).bottom + (router.depth == 0 ? tabBarHeight : 0)),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             transitionBuilder: (child, a) => FadeTransition(
@@ -176,12 +172,14 @@ class ToastLayer extends StatelessWidget {
             ),
             child: text == null
                 ? const SizedBox.shrink()
-                : GlassPill(
+                : InkBox(
                     key: ValueKey(text),
-                    child: Padding(
+                    radius: inkControl / 2,
+                    child: Container(
+                      height: inkControl,
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.check_circle, size: 20, color: p.ink),
+                        Icon(Icons.check_circle, size: 20, color: p.brand),
                         const SizedBox(width: 8),
                         Text(text, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, color: p.ink)),
                       ]),

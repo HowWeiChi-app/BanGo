@@ -94,17 +94,11 @@ class _NoticeImageState extends State<NoticeImage> {
           opacity: router.zoomed?.sourceId == this ? 0 : 1, // 放大時把原本的藏起來，看起來像圖片被拿起來
           child: AspectRatio(
             aspectRatio: shown,
-            child: Container(
-              foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: p.edgeDark)),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ColoredBox(
-                  color: p.paperChip,
-                  child: ratio == null
-                      ? const SizedBox.expand()
-                      : Image(image: _preview, fit: BoxFit.cover, alignment: Alignment.topCenter, width: double.infinity),
-                ),
-              ),
+            child: InkFrame(
+              color: p.paperChip,
+              child: ratio == null
+                  ? const SizedBox.expand()
+                  : Image(image: _preview, fit: BoxFit.cover, alignment: Alignment.topCenter, width: double.infinity),
             ),
           ),
         ),

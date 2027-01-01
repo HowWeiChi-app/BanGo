@@ -1,51 +1,40 @@
-// 顏色和小圖示。排版參考 RSS 閱讀器：米白色紙張底色、圓形來源頭像。
+// 顏色和小圖示。外觀跟 JuanGo 同一套：主題色相的頁底加紙質底紋、深一階的卡片、墨線外框和硬邊陰影（Ink.swift）。
 
 import SwiftUI
 
 extension Color {
-    // 跟著設定裡的「顏色」變的那些（AppSettings.swift 的 Palette）。括號裡是預設「校板」深色模式的值：
-    /// 紙張底色（淺色 FAF8F3 米白、深色 1A1C1D）
+    // 跟著設定裡的「顏色」變的那些（AppSettings.swift 的 Palette）：
+    /// 頁底
     @MainActor static var paper: Color { Palette.current.paper }
-    /// 數字小膠囊、選取狀態的底色
-    @MainActor static var paperChip: Color { Palette.current.paperChip }
-    /// 選中卡片的底色（紙張往白混 5.8%）
+    /// 卡片、按鈕、搜尋框的底色：比頁底深一階。一定不透明，硬陰影才不會從底下透出來
     @MainActor static var cardFill: Color { Palette.current.cardFill }
-    /// 暗線：分隔線的上面那條、卡片的外圈（紙張往黑混 35%）
-    @MainActor static var edgeDark: Color { Palette.current.edgeDark }
-    /// 分隔線下面那條亮線（紙張往白混 7.2%）
-    @MainActor static var grooveLight: Color { Palette.current.grooveLight }
-    /// 卡片內圈的亮邊（紙張往白混 15.2%）
-    @MainActor static var cardHighlight: Color { Palette.current.cardHighlight }
-    /// 工具列硬邊下面那條很暗的線（紙張往黑混 77%）
-    @MainActor static var edgeShadow: Color { Palette.current.edgeShadow }
+    /// 卡片裡再深一階的底，例如還沒載入的圖片
+    @MainActor static var paperChip: Color { Palette.current.paperChip }
     /// 換頁時移動中那頁外圈 1pt 的邊：深色是亮邊，淺色是暗邊
     @MainActor static var pageRim: Color { Palette.current.pageRim }
-    /// App 的主色（校板：淺色 128A8F 青綠，深色往白調亮）
+    /// App 的主色。所有按鈕、連結都用它
     @MainActor static var brand: Color { Palette.current.brand }
 
-    // 文字的三種深淺：
-    /// 標題、內文：淺色黑 75%、深色白 90%（量到 232）
-    static let ink = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(white: 1, alpha: 0.9) : UIColor(white: 0, alpha: 0.75) })
+    /// 主色底上面的字：淺色是白，深色的主色調亮了，所以用接近黑的
+    static let onBrand = dynamic(light: .white, dark: UIColor(white: 0.08, alpha: 1))
 
-    /// 摘要：淺色黑 50%、深色白 60%（量到 165）
-    static let inkSecondary = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(white: 1, alpha: 0.6) : UIColor(white: 0, alpha: 0.5) })
+    // 墨線（JuanGo 的 inkOutline、inkShadow）：淺色是深墨黑，深色改成柔和的微亮外框＋黑陰影
+    static let inkOutline = dynamic(light: UIColor(white: 0, alpha: 0.82), dark: UIColor(white: 1, alpha: 0.24))
+    static let inkShadow = dynamic(light: UIColor(white: 0, alpha: 0.82), dark: UIColor(white: 0, alpha: 0.72))
 
-    /// 時間、來源下面那行小字：淺色黑 33%、深色白 40%（量到 121）
-    static let inkTertiary = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(white: 1, alpha: 0.4) : UIColor(white: 0, alpha: 0.33) })
+    // 文字的三種深淺（JuanGo 的 primary、textSecondary、textTertiary）：
+    static let ink = Color.primary
+    static let inkSecondary = dynamic(light: UIColor(red: 0x56 / 255, green: 0x56 / 255, blue: 0x5B / 255, alpha: 1), dark: .secondaryLabel)
+    static let inkTertiary = dynamic(light: UIColor(red: 0x72 / 255, green: 0x72 / 255, blue: 0x7A / 255, alpha: 1),
+                                     dark: UIColor(red: 235 / 255, green: 235 / 255, blue: 245 / 255, alpha: 0.46))
 
-    /// 捲動後工具列後面的模糊底再壓暗一點：系統的硬邊底太亮
-    static let barShade = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(white: 0, alpha: 0.25)
-        : UIColor(white: 0, alpha: 0) })
+    /// 緊急公告（停課、颱風）的字
+    static let urgent = dynamic(light: UIColor(red: 0.66, green: 0.10, blue: 0.16, alpha: 1),
+                                dark: UIColor(red: 0.99, green: 0.62, blue: 0.60, alpha: 1))
 
-    /// 換頁時移動中那頁的陰影（深色黑 40%、淺色黑 15%，半徑 5）
-    static let pageShadow = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(white: 0, alpha: 0.4)
-        : UIColor(white: 0, alpha: 0.15) })
-
+    private static func dynamic(light: UIColor, dark: UIColor) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? dark.resolvedColor(with: $0) : light })
+    }
 }
 
 /// 公告來源的資訊：名稱、圖示、顏色
@@ -95,16 +84,14 @@ struct SourceAvatar: View {
             .font(.system(size: size * 0.42, weight: .semibold))
             .foregroundStyle(SourceStyle.color(source))
             .frame(width: size, height: size)
-            .background(Color(UIColor.secondarySystemGroupedBackground), in: .circle)
-            .overlay(Circle().strokeBorder(.primary.opacity(0.08)))
-            // 底下墊一個往下偏 1pt 的淡色圓，看起來像陰影。
-            // 不用 .shadow：模糊陰影每個頭像都要另外算一次，列表捲很快時會卡
-            .background(Circle().fill(.black.opacity(0.07)).offset(y: 1))
+            // 頁底色加一圈墨線，跟卡片同一套顏色
+            .background(Palette.current.paper, in: .circle)
+            .overlay(Circle().strokeBorder(Color.inkOutline, lineWidth: 1))
             .accessibilityHidden(true)
     }
 }
 
-/// 類別、主題的圖示（側邊欄用）
+/// 類別、主題的圖示（「分類」和設定用）
 enum TagStyle {
     static func symbol(_ name: String) -> String {
         switch name {
@@ -120,74 +107,59 @@ enum TagStyle {
     }
 }
 
-/// 分隔線：1pt 暗線 + 1pt 亮線，看起來像在紙上刻了一道溝
-struct Groove: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Color.edgeDark.frame(height: 1)
-            Color.grooveLight.frame(height: 1)
+/// 輕量的紙質底紋：開 App 時做一張 128×128 的無縫噪點圖，平鋪在頁底上面（跟 JuanGo 同一組種子）
+struct PaperGrain: View {
+    @Environment(\.colorScheme) private var scheme
+
+    private static let tile: UIImage = {
+        let size = 128
+        var pixels = [UInt8](repeating: 255, count: size * size * 4)
+        var state: UInt64 = 0x5DEECE66D
+        for i in 0..<(size * size) {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            let v = UInt8((state >> 56) & 0xFF)
+            pixels[i * 4] = v
+            pixels[i * 4 + 1] = v
+            pixels[i * 4 + 2] = v
         }
-        .accessibilityHidden(true)
+        guard let provider = CGDataProvider(data: Data(pixels) as CFData),
+              let image = CGImage(width: size, height: size, bitsPerComponent: 8, bitsPerPixel: 32,
+                                  bytesPerRow: size * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                  provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+        else { return UIImage() }
+        return UIImage(cgImage: image)
+    }()
+
+    var body: some View {
+        Image(uiImage: Self.tile)
+            .resizable(resizingMode: .tile)
+            .blendMode(scheme == .dark ? .softLight : .multiply)
+            .opacity(scheme == .dark ? 0.14 : 0.09)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
-/// 選中的卡片：比底色亮一點，外圈 1pt 暗線、內圈 1pt 亮線，
-/// 亮線像被右上方的光照到，到左下角就淡掉；外面一圈很淡、上下一樣寬的陰影
-struct GlassCard: View {
-    var cornerRadius: CGFloat = 18
-
+/// 一整頁的底：頁底顏色＋紙質底紋。不透明，換頁時才蓋得住下面那頁
+struct PaperPage: View {
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        shape.fill(Color.cardFill)
-            .overlay {
-                // 只有左下角那一塊變暗（像光從右上照過來）。
-                // 不用「右上到左下」的直線漸層：卡片很寬，直線漸層會連左上角也變暗
-                shape.inset(by: 1).strokeBorder(
-                    RadialGradient(colors: [.cardFill, .cardHighlight], center: .bottomLeading,
-                                   startRadius: 10, endRadius: 90),
-                    lineWidth: 1)
-            }
-            .overlay { shape.strokeBorder(Color.edgeDark, lineWidth: 1) }
-            .shadow(color: .black.opacity(0.08), radius: 4)
-    }
-}
-
-/// 工具列硬邊的光影（深色模式 3x 像素）：
-/// 模糊底壓暗；下緣 1pt 亮線（47）＋ 1pt 暗線（7），再往下約 11pt 的陰影從 24 慢慢亮回紙張 31。
-/// 亮線、暗線、陰影到螢幕左右兩邊約 65pt 內會淡掉，像光從上面打下來。
-/// 放在列表最上面（安全區的下緣）：亮線剛好蓋住系統那條比較亮的細線。
-struct BarEdgeShade: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Color.grooveLight.frame(height: 1)
-            Color.edgeShadow.frame(height: 1)
-            LinearGradient(colors: [.black.opacity(0.23), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
-                .frame(height: 11)
+        ZStack {
+            Color.paper
+            PaperGrain()
         }
-        .mask {
-            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.16),
-                                   .init(color: .black, location: 0.84), .init(color: .clear, location: 1)],
-                           startPoint: .leading, endPoint: .trailing)
-        }
-        // 兩邊亮線淡掉的地方，系統那條比較亮的細線會透出來：先墊一條紙張顏色整排蓋掉
-        .background(alignment: .top) { Color.paper.frame(height: 1) }
-        // 往上一大片壓暗模糊底（蓋到狀態列那邊，工具列的玻璃按鈕在更上面一層，不會被壓到）
-        .background(alignment: .bottom) {
-            Color.barShade.frame(height: 300).offset(y: -13)
-        }
-        .offset(y: -1)  // 亮線在安全區邊線的上面 1pt，暗線在下面 1pt
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        .compositingGroup()  // 底紋只跟這一頁的底色混色，不要混到後面的頁面
+        .ignoresSafeArea()
     }
 }
 
 extension View {
-    /// 米白紙張底色，連上下的安全區域（瀏海、底部橫條那邊）一起蓋滿。
-    /// containerBackground(for: .navigation) 是系統導覽容器自己的底色，
-    /// 沒設的話換頁、往右滑返回時，邊緣會露出系統預設的白色。
+    /// 頁底，連上下的安全區域（瀏海、底部橫條那邊）一起蓋滿。
+    /// containerBackground(for: .navigation) 是系統導覽容器自己的底色，沒設的話換頁時邊緣會露出系統的白色
     func paperBackground() -> some View {
         self
-            .background { Color.paper.ignoresSafeArea() }
+            .scrollContentBackground(.hidden)
+            .background { PaperPage() }
             .containerBackground(Color.paper, for: .navigation)
     }
 }

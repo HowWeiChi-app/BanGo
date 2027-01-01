@@ -157,7 +157,8 @@ struct NoticeImage: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     }
                 }
-                .clipShape(.rect(cornerRadius: 12))
+                .clipShape(.rect(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.inkOutline, lineWidth: Ink.line))
                 // 放大的時候原位置的圖片先藏起來
                 .opacity(router.zoomed?.sourceID == id ? 0 : 1)
                 // 只在大小改變時記一次（捲動時大小不變，不會一直觸發）

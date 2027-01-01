@@ -1,8 +1,7 @@
 // 公告時間軸，照 iPhone 版 NoticeListView.swift：
-//   - 左上角膠囊：側邊欄按鈕 ｜ 標題、副標、箭頭；捲下去之後點標題會跳出「捲動到」選單，在最上面時點了沒反應
-//   - 右上角膠囊：重新整理（轉完那一圈之前不能按）、搜尋
-//   - 每則公告：圓形來源頭像 + 來源 + 分類，右上角相對時間，下面粗體標題、灰色摘要、圖片
-//   - 最後看的那則用立體的卡片標出來；長按跳出選單（閱讀原文、複製連結、分享）
+//   - 搜尋框在內容最上面，跟著頁面一起捲；右上角膠囊：捲動到、重新整理
+//   - 版面照 JuanGo 的「字庫」：依日期分組，同一天的公告在同一張卡片裡，一則一列
+//   - 最後看的那則左邊有主色的短條；長按跳出選單（閱讀原文、複製連結、分享）
 
 import 'dart:math' as math;
 
@@ -11,25 +10,33 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
-import 'images.dart';
+import 'ink.dart';
 import 'models.dart';
+import 'root_tabs.dart';
 import 'router.dart';
 import 'settings.dart';
 import 'store.dart';
 import 'widgets.dart';
 
 class TimelinePage extends StatefulWidget {
-  const TimelinePage({super.key, required this.filter});
+  const TimelinePage({super.key, required this.filter, this.root});
   final NoticeFilter filter;
+
+  /// 是哪個分頁；從「分類」打開的時間軸是 null
+  final RootTab? root;
 
   @override
   State<TimelinePage> createState() => _TimelinePageState();
 }
 
-class _TimelinePageState extends State<TimelinePage> {
-  final _scroll = ScrollController();
+class _TimelinePageState extends State<TimelinePage> with ScrollOnReselect {
+  @override
+  final scroll = ScrollController();
+  @override
+  RootTab? get rootTab => widget.root;
+
   final _rowKeys = <String, GlobalKey>{};
-  bool _atTop = true;
+  String _query = '';
   int _handledScroll = -1;
   late AppRouter _router;
 
@@ -39,31 +46,37 @@ class _TimelinePageState extends State<TimelinePage> {
     _router = AppScope.of(context, listen: false).router;
     _handledScroll = _router.scrollRequest;
     _router.addListener(_routerChanged);
-    _scroll.addListener(() {
-      final top = _scroll.offset < 1;
-      if (top != _atTop) setState(() => _atTop = top);
-    });
   }
 
   @override
   void dispose() {
     _router.removeListener(_routerChanged);
-    _scroll.dispose();
+    scroll.dispose();
     super.dispose();
   }
 
-  /// 打開公告、或在內頁往左滑換到上面那則時：把那則捲到中間，跟內頁滑進來同時進行
+  /// 打開公告、或在內頁往左滑換到上面那則時：把那則捲到中間，跟內頁滑進來同時進行。
+  /// 每個分頁各有一個時間軸，只有正在看的那個要捲
   void _routerChanged() {
     if (_router.scrollRequest == _handledScroll) return;
     _handledScroll = _router.scrollRequest;
-    if (_router.depth > Depth.timeline) _scrollToLastOpened();
+    if (_router.article != null && _router.isCurrent(widget.filter, widget.root)) _scrollToLastOpened();
   }
 
-  List<Notice> _shown(NoticeStore store, AppRouter router) {
+  List<Notice> _shown(NoticeStore store) {
     final notices = store.notices(widget.filter);
-    final q = router.searching ? router.searchQuery.trim().toLowerCase() : '';
+    final q = _query.trim().toLowerCase();
     if (q.isEmpty) return notices;
     return notices.where((n) => n.title.toLowerCase().contains(q) || n.content.toLowerCase().contains(q)).toList();
+  }
+
+  /// 同一天的放在一起，新的在前面
+  List<(String, List<Notice>)> _byDay(List<Notice> notices) {
+    final days = <String, List<Notice>>{};
+    for (final n in notices) {
+      (days[n.day] ??= []).add(n);
+    }
+    return [for (final e in days.entries) (e.key, e.value)];
   }
 
   GlobalKey _keyFor(String id) => _rowKeys.putIfAbsent(id, GlobalKey.new);
@@ -71,9 +84,9 @@ class _TimelinePageState extends State<TimelinePage> {
   /// 捲到上次看的那則（放在畫面中間）。那一行還沒排出來的話，先用平均高度估一個位置捲過去，排出來了再對準
   Future<void> _scrollToLastOpened() async {
     final id = _router.lastOpened;
-    if (id == null || !_scroll.hasClients) return;
+    if (id == null || !scroll.hasClients) return;
     final scope = AppScope.of(context, listen: false);
-    final list = _shown(scope.store, _router);
+    final list = _shown(scope.store);
     final index = list.indexWhere((n) => n.id == id);
     if (index < 0) return;
     final row = _rowKeys[id]?.currentContext;
@@ -81,19 +94,14 @@ class _TimelinePageState extends State<TimelinePage> {
       await Scrollable.ensureVisible(row, alignment: 0.5, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
       return;
     }
-    final position = _scroll.position;
+    final position = scroll.position;
     final average = list.isEmpty ? 300.0 : (position.maxScrollExtent + position.viewportDimension) / list.length;
     final guess = (average * index - position.viewportDimension / 2).clamp(0.0, position.maxScrollExtent);
-    await _scroll.animateTo(guess, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+    await scroll.animateTo(guess, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
     final built = _rowKeys[id]?.currentContext;
     if (built != null && built.mounted) {
       await Scrollable.ensureVisible(built, alignment: 0.5, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
     }
-  }
-
-  /// 捲到最上面：滑動中也有效（animateTo 會先停下慣性）
-  void _scrollToTop() {
-    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
   }
 
   @override
@@ -101,330 +109,176 @@ class _TimelinePageState extends State<TimelinePage> {
     final scope = AppScope.of(context);
     final store = scope.store;
     final router = scope.router;
-    final visible = _shown(store, router);
+    final visible = _shown(store);
+    final days = _byDay(visible);
     final p = context.palette;
-    final top = MediaQuery.paddingOf(context).top + TopBar.height + 6;
 
-    return Paper(
-      child: Stack(children: [
-        RefreshIndicator(
-          edgeOffset: top,
-          color: p.ink,
-          backgroundColor: Color.lerp(p.paper, Colors.white, p.dark ? 0.1 : 0.6),
-          onRefresh: store.refresh,
-          child: NotificationListener<ScrollStartNotification>(
-            // 往下捲就收鍵盤，方便看結果
-            onNotification: (n) {
-              if (n.dragDetails != null) FocusManager.instance.primaryFocus?.unfocus();
-              return false;
-            },
-            child: ListView.builder(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(top: top, bottom: 30 + MediaQuery.paddingOf(context).bottom),
-              itemCount: visible.length,
-              itemBuilder: (context, i) {
-                final notice = visible[i];
-                return KeyedSubtree(
-                  key: _keyFor(notice.id),
-                  child: _TimelineRow(
-                    notice: notice,
-                    highlighted: notice.id == router.lastOpened || notice.id == router.rowMenu?.notice.id,
-                    onTap: () {
-                      if (router.rowMenu != null) return; // 剛長按打開選單，放開時不要換頁
-                      FocusManager.instance.primaryFocus?.unfocus();
-                      router.openNotice(notice, visible);
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
+    return InkPage(
+      controller: scroll,
+      title: store.title(widget.filter),
+      onRefresh: store.refresh,
+      leading: widget.root == null ? CircleButton(icon: Icons.arrow_back_ios_new, label: L('返回', 'Back'), onTap: router.back) : null,
+      trailing: BarCapsule(children: [
+        InkMenu<int>(
+          label: L('捲動到', 'Scroll To'),
+          header: L('捲動到', 'Scroll To'),
+          items: [
+            InkMenuItem(0, L('上次讀到的地方', 'Where I Left Off'),
+                subtitle: L('回到剛剛看的那則', 'Back to the last notice you read'),
+                icon: Icons.subdirectory_arrow_right,
+                enabled: visible.any((n) => n.id == router.lastOpened)),
+            InkMenuItem(1, L('最上面', 'Top'), subtitle: L('回到最新的公告', 'Back to the newest notice'), icon: Icons.vertical_align_top),
+          ],
+          onSelected: (v) => v == 0 ? _scrollToLastOpened() : scrollToTop(scroll),
+          child: SizedBox.square(dimension: inkControl, child: Icon(Icons.swap_vert, size: 23, color: p.brand)),
         ),
-        Positioned.fill(child: _placeholder(context, store, router, visible.isEmpty)),
-        TopBar(
-          solid: !_atTop || router.searching,
-          center: router.searching ? const _SearchBar() : null,
-          leading: GlassPill(
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              PillButton(icon: Icons.view_sidebar_outlined, label: L('側邊欄', 'Sidebar'), onTap: router.back),
-              const Groove(vertical: true, length: 26),
-              _ScrollToMenu(
-                enabled: !_atTop,
-                title: store.title(widget.filter),
-                subtitle: store.subtitle(widget.filter),
-                canGoToLast: visible.any((n) => n.id == router.lastOpened),
-                onLast: _scrollToLastOpened,
-                onTop: _scrollToTop,
-              ),
-            ]),
-          ),
-          trailing: GlassPill(
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const RefreshButton(),
-              PillButton(icon: Icons.search, label: L('搜尋', 'Search'), onTap: () => router.setSearching(true)),
-            ]),
-          ),
-        ),
+        const RefreshButton(),
       ]),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(pageX, 0, pageX, 16),
+            child: SearchField(onChanged: (q) => setState(() => _query = q)),
+          ),
+        ),
+        if (visible.isEmpty) SliverToBoxAdapter(child: _placeholder(store)),
+        SliverList.builder(
+          itemCount: days.length,
+          itemBuilder: (context, i) {
+            final (day, notices) = days[i];
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(pageX, 0, pageX, sectionGap),
+              child: SectionBox(header: Notice.dayLabel(day), inset: 0, rows: [
+                for (final notice in notices)
+                  KeyedSubtree(
+                    key: _keyFor(notice.id),
+                    child: _TimelineRow(
+                      notice: notice,
+                      marked: notice.id == router.lastOpened || notice.id == router.rowMenu?.notice.id,
+                      onTap: () {
+                        if (router.rowMenu != null) return; // 剛長按打開選單，放開時不要換頁
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        router.openNotice(notice, visible);
+                      },
+                    ),
+                  ),
+              ]),
+            );
+          },
+        ),
+      ],
     );
   }
 
-  Widget _placeholder(BuildContext context, NoticeStore store, AppRouter router, bool isEmpty) {
-    final p = context.palette;
-    Widget message(IconData icon, String title, String text, {Widget? action}) => IgnorePointer(
-        ignoring: action == null, // 只有「重試」要能按，其他的提示不擋住下拉更新
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 44, color: p.inkTertiary),
-              const SizedBox(height: 12),
-              Text(title, textAlign: TextAlign.center, style: AppText.title3.copyWith(color: p.ink)),
-              const SizedBox(height: 6),
-              Text(text, textAlign: TextAlign.center, style: AppText.callout.copyWith(color: p.inkSecondary)),
-              if (action != null) ...[const SizedBox(height: 16), action],
-            ]),
-          ),
-        ));
+  Widget _placeholder(NoticeStore store) {
     if (store.data == null && store.isLoading) {
-      return IgnorePointer(child: Center(child: CircularProgressIndicator(color: p.inkSecondary, strokeWidth: 2.5)));
-    }
-    if (store.data == null && store.errorMessage != null) {
-      return message(Icons.wifi_off, L('無法載入公告', 'Can’t Load Notices'), store.errorMessage!,
-            action: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: p.brand),
-              onPressed: store.refresh,
-              child: Text(L('重試', 'Retry')),
-            ));
-    }
-    if (store.data != null && isEmpty) {
-      final q = router.searching ? router.searchQuery.trim() : '';
-      if (q.isNotEmpty) return message(Icons.search_off, L('找不到「$q」', 'No Results for “$q”'), L('換個關鍵字試試', 'Try another keyword'));
-      final mine = widget.filter == NoticeFilter.mine;
-      return message(
-        Icons.inbox_outlined,
-        mine && store.subscribed.isEmpty ? L('還沒有訂閱任何類別', 'No Subscriptions Yet') : L('沒有符合的公告', 'No Matching Notices'),
-        mine ? L('到「設定」打開想看的類別', 'Turn on categories in Settings') : L('下拉可以重新整理', 'Pull down to refresh'),
+      return Padding(
+        padding: const EdgeInsets.only(top: 100),
+        child: Center(child: CircularProgressIndicator(color: context.palette.brand, strokeWidth: 2.5)),
       );
     }
-    return const SizedBox.shrink();
-  }
-}
-
-/// 標題和箭頭：捲下去之後點了跳出「捲動到」選單（上次讀到的地方／最上面）
-class _ScrollToMenu extends StatelessWidget {
-  const _ScrollToMenu({
-    required this.enabled,
-    required this.title,
-    required this.subtitle,
-    required this.canGoToLast,
-    required this.onLast,
-    required this.onTop,
-  });
-  final bool enabled;
-  final String title;
-  final String subtitle;
-  final bool canGoToLast;
-  final VoidCallback onLast;
-  final VoidCallback onTop;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    PopupMenuItem<int> item(int value, IconData icon, String title, String text, bool on) => PopupMenuItem<int>(
-          value: value,
-          enabled: on,
-          child: Row(children: [
-            Icon(icon, size: 20, color: on ? p.ink : p.inkTertiary),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(title, style: AppText.body.copyWith(color: on ? p.ink : p.inkTertiary)),
-                Text(text, style: AppText.footnote.copyWith(color: p.inkTertiary)),
-              ]),
-            ),
-          ]),
-        );
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: L('捲動到', 'Scroll To'),
-      child: IgnorePointer(
-        ignoring: !enabled, // 已經在最上面：點了沒反應
-        child: PopupMenuButton<int>(
-          tooltip: '',
-          position: PopupMenuPosition.under,
-          color: Color.lerp(p.paper, Colors.white, p.dark ? 0.08 : 0.6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          onSelected: (v) => v == 0 ? onLast() : onTop(),
-          itemBuilder: (_) => [
-            PopupMenuItem<int>(
-              enabled: false,
-              height: 30,
-              child: Text(L('捲動到', 'Scroll To'), style: AppText.footnote.copyWith(color: p.inkSecondary)),
-            ),
-            item(0, Icons.subdirectory_arrow_right, L('上次讀到的地方', 'Where I Left Off'),
-                L('回到剛剛看的那則', 'Back to the last notice you read'), canGoToLast),
-            item(1, Icons.vertical_align_top, L('最上面', 'Top'), L('回到最新的公告', 'Back to the newest notice'), true),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.only(left: 11, right: 12),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 170),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.copyWith(color: p.ink, height: 1.15)),
-                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: AppText.footnote.copyWith(fontWeight: FontWeight.w500, color: p.inkSecondary, height: 1.15)),
-                ]),
-              ),
-              const SizedBox(width: 10),
-              // 在最上面時是淡灰色，捲下去才變深
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Icon(Icons.arrow_circle_up_outlined,
-                    key: ValueKey(enabled), size: 22, color: enabled ? p.ink : p.inkTertiary),
-              ),
-            ]),
-          ),
-        ),
-      ),
+    if (store.data == null && store.errorMessage != null) {
+      return EmptyState(
+        icon: Icons.wifi_off,
+        title: L('無法載入公告', 'Can’t Load Notices'),
+        message: store.errorMessage!,
+        action: PillButton(text: L('重試', 'Retry'), onTap: store.refresh, prominent: true, compact: true),
+      );
+    }
+    if (store.data == null) return const SizedBox.shrink();
+    final q = _query.trim();
+    if (q.isNotEmpty) {
+      return EmptyState(icon: Icons.search, title: L('找不到「$q」', 'No Results for “$q”'), message: L('換個關鍵字試試', 'Try another keyword'));
+    }
+    final mine = widget.filter == NoticeFilter.mine;
+    return EmptyState(
+      icon: Icons.inbox_outlined,
+      title: mine && store.subscribed.isEmpty ? L('還沒有訂閱任何類別', 'No Subscriptions Yet') : L('沒有符合的公告', 'No Matching Notices'),
+      message: mine ? L('到「設定」打開想看的類別', 'Turn on categories in Settings') : L('下拉可以重新整理', 'Pull down to refresh'),
     );
   }
 }
 
-/// 一則公告。按下去立刻亮起卡片，按住超過 0.2 秒才往下沉；長按 0.4 秒跳出選單
-class _TimelineRow extends StatefulWidget {
-  const _TimelineRow({required this.notice, required this.highlighted, required this.onTap});
+/// 一天的卡片裡的一則：點了打開，長按跳出選單
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({required this.notice, required this.marked, required this.onTap});
   final Notice notice;
-  final bool highlighted;
+  final bool marked;
   final VoidCallback onTap;
 
-  @override
-  State<_TimelineRow> createState() => _TimelineRowState();
-}
-
-class _TimelineRowState extends State<_TimelineRow> {
-  bool _pressed = false;
-  bool _sunk = false;
-  int _pressId = 0;
-
-  void _down() {
-    final id = ++_pressId;
-    setState(() => _pressed = true);
-    Future.delayed(const Duration(milliseconds: 200), () {
-      if (mounted && _pressed && _pressId == id) setState(() => _sunk = true);
-    });
-  }
-
-  void _up() {
-    if (_pressed || _sunk) setState(() => _pressed = _sunk = false);
-  }
-
-  void _longPress() {
+  void _menu(BuildContext context) {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null) return;
     HapticFeedback.mediumImpact();
-    final origin = box.localToGlobal(Offset.zero);
-    AppScope.of(context, listen: false).router.showRowMenu(RowMenuRequest(widget.notice, origin & box.size));
-    _up();
+    AppScope.of(context, listen: false).router.showRowMenu(RowMenuRequest(notice, box.localToGlobal(Offset.zero) & box.size));
   }
 
   @override
-  Widget build(BuildContext context) {
-    final card = _pressed || widget.highlighted;
-    return Semantics(
-      button: true,
-      customSemanticsActions: {
-        CustomSemanticsAction(label: L('更多', 'More')): _longPress,
-      },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _down(),
-        onTapUp: (_) => _up(),
-        onTapCancel: _up,
-        onTap: widget.onTap,
-        onLongPress: _longPress,
-        onLongPressEnd: (_) => _up(),
-        // 每一則外面留 14、卡片裡面再留 16，文字離螢幕邊 30；分隔線在兩則正中間，離螢幕邊 32
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-            child: AnimatedScale(
-              scale: _sunk ? 0.97 : 1,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutBack,
-              child: Stack(children: [
-                Positioned.fill(
-                  child: AnimatedOpacity(
-                    opacity: card ? 1 : 0,
-                    duration: const Duration(milliseconds: 150),
-                    child: const GlassCard(),
-                  ),
-                ),
-                Padding(padding: const EdgeInsets.all(16), child: NoticeRow(notice: widget.notice)),
-              ]),
-            ),
-          ),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 32), child: Groove(length: double.infinity)),
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        customSemanticsActions: {CustomSemanticsAction(label: L('更多', 'More')): () => _menu(context)},
+        child: TapFade(onTap: onTap, onLongPress: () => _menu(context), child: NoticeRow(notice: notice, marked: marked)),
+      );
 }
 
-/// 一則公告的內容：頭像、來源、分類、時間、標題、摘要、圖片
+/// 一則公告的內容，照 JuanGo 字庫的一列：左邊短條、標題、第二行標籤和摘要，右邊時間和箭頭
 class NoticeRow extends StatelessWidget {
-  const NoticeRow({super.key, required this.notice});
+  const NoticeRow({super.key, required this.notice, this.marked = false});
   final Notice notice;
-
-  String get _subtitle {
-    final parts = notice.tags.map(TagName.displayTag).toList();
-    if (notice.isUrgent) parts.insert(0, L('緊急', 'Urgent'));
-    if (!notice.forStudents) parts.add(L('跟學生無關', 'Not for students'));
-    return parts.isEmpty ? AppSettings.shared.school.displayName : parts.join(' · ');
-  }
+  final bool marked;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final chip = notice.isUrgent
+        ? TagChip(L('緊急', 'Urgent'), color: p.urgent)
+        : !notice.forStudents
+            ? TagChip(L('跟學生無關', 'Not for students'), color: p.inkSecondary)
+            : notice.tags.isNotEmpty
+                ? TagChip(TagName.displayTag(notice.tags.first))
+                : null;
     return Opacity(
       opacity: notice.forStudents ? 1 : 0.5, // 跟學生無關的公告整則淡一點
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SourceAvatar(source: notice.source, size: 44),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(TagName.display(SourceStyle.name(notice.source)), style: AppText.headline.copyWith(color: p.ink)),
-                const SizedBox(height: 1),
-                Text(_subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(color: p.inkTertiary)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(children: [
+            Column(mainAxisSize: MainAxisSize.min, children: [
+              for (var i = 0; i < 5; i++)
+                Container(
+                  width: 4,
+                  height: 5,
+                  margin: const EdgeInsets.symmetric(vertical: 1),
+                  decoration: BoxDecoration(color: marked ? p.brand : p.inkSecondary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(1)),
+                ),
+            ]),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(notice.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headline.copyWith(fontWeight: FontWeight.w700, color: notice.isUrgent ? p.urgent : p.ink)),
+                if (chip != null || notice.summary.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Row(children: [
+                    if (chip != null) ...[chip, const SizedBox(width: 6)],
+                    Expanded(
+                      child: Text(notice.summary,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(color: p.inkSecondary)),
+                    ),
+                  ]),
+                ],
               ]),
             ),
-          ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(notice.relativeTime(), style: AppText.subheadline.copyWith(color: p.inkTertiary)),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        Text(notice.title,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.headline.copyWith(color: notice.isUrgent ? Colors.red : p.ink)),
-        if (notice.summary.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(notice.summary, maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.bodyMedium.copyWith(color: p.inkSecondary)),
-        ],
-        if (notice.imageUri != null) ...[
-          const SizedBox(height: 12),
-          NoticeImage(url: notice.imageUri!, cropTall: true),
-        ],
-      ]),
+            const SizedBox(width: 8),
+            Text(notice.relativeTime(), style: AppText.caption.copyWith(fontWeight: FontWeight.w600, color: p.inkSecondary)),
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, size: 20, color: p.inkTertiary),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -477,7 +331,7 @@ class _RefreshButtonState extends State<RefreshButton> with SingleTickerProvider
     final locked = store.isLoading || _finishing;
     return IgnorePointer(
       ignoring: locked,
-      child: PillButton(
+      child: BarIcon(
         icon: Icons.refresh,
         label: L('重新整理', 'Refresh'),
         onTap: locked ? null : store.refresh,
@@ -485,96 +339,10 @@ class _RefreshButtonState extends State<RefreshButton> with SingleTickerProvider
           turns: _spin,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
-            child: Icon(Icons.refresh, key: ValueKey(locked), size: 24, color: locked ? p.inkTertiary : p.ink),
+            child: Icon(Icons.refresh, key: ValueKey(locked), size: 23, color: locked ? p.inkTertiary : p.brand),
           ),
         ),
       ),
     );
-  }
-}
-
-/// 搜尋列：蓋在工具列的位置（工具列的按鈕這時候收起來了），列表完全不動
-class _SearchBar extends StatefulWidget {
-  const _SearchBar();
-
-  @override
-  State<_SearchBar> createState() => _SearchBarState();
-}
-
-class _SearchBarState extends State<_SearchBar> {
-  late final _controller = TextEditingController(text: AppScope.of(context, listen: false).router.searchQuery);
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final router = AppScope.of(context).router;
-    final p = context.palette;
-    // 從搜尋結果點進公告就收鍵盤：不然回來時鍵盤又跳出來
-    if (router.depth != Depth.timeline && _focus.hasFocus) _focus.unfocus();
-    return Row(children: [
-      Expanded(
-        child: GlassPill(
-          child: Row(children: [
-            const SizedBox(width: 14),
-            Icon(Icons.search, color: p.inkSecondary, size: 22),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                autocorrect: false,
-                textInputAction: TextInputAction.search,
-                cursorColor: p.brand,
-                style: AppText.body.copyWith(color: p.ink),
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  border: InputBorder.none,
-                  hintText: L('搜尋標題和內文', 'Search titles and text'),
-                  hintStyle: AppText.body.copyWith(color: p.inkTertiary),
-                ),
-                onChanged: router.setQuery,
-              ),
-            ),
-            if (router.searchQuery.isNotEmpty)
-              PillButton(
-                icon: Icons.cancel,
-                label: L('清除', 'Clear'),
-                child: Icon(Icons.cancel, size: 20, color: p.inkTertiary),
-                onTap: () {
-                  _controller.clear();
-                  router.setQuery('');
-                },
-              )
-            else
-              const SizedBox(width: 14),
-          ]),
-        ),
-      ),
-      const SizedBox(width: 10),
-      GlassPill(
-        circle: true,
-        child: PillButton(
-          icon: Icons.close,
-          label: L('關閉搜尋', 'Close Search'),
-          onTap: () {
-            _focus.unfocus(); // 先收鍵盤再收搜尋列
-            router.setSearching(false);
-          },
-        ),
-      ),
-    ]);
   }
 }

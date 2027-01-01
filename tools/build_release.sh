@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 編譯要發布的 iPhone 和 Android 版，放到 dist/release/。
+# Android 只包 arm64（64 位元 ARM），APK 約 25MB，放得進下載頁的私人空間（單檔上限 50MB）。
 # iPhone 版沒有簽名，安裝時用 Sideloadly 或 AltStore 以自己的 Apple ID 簽。
 #
 # 用法：在 repo 根目錄執行  bash tools/build_release.sh
@@ -31,9 +32,10 @@ echo "== Android $VERSION"
   flutter pub get
   flutter analyze --no-fatal-infos
   flutter test
-  flutter build apk --release
+  # force-version-code-ignoring-abi：版本號維持 pubspec 寫的數字，裝過舊通用版的手機才能直接更新
+  flutter build apk --release --split-per-abi --target-platform android-arm64 -P force-version-code-ignoring-abi=true
 )
-cp app/build/app/outputs/flutter-apk/app-release.apk "$OUT/$APP-$VERSION.apk"
+cp app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$OUT/$APP-$VERSION.apk"
 
 echo "== iPhone $VERSION"
 if ! xcodebuild -project "${project[0]}" -target "$APP" -configuration Release -sdk iphoneos \

@@ -3,13 +3,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'homework.dart';
 import 'router.dart';
 import 'settings.dart';
 import 'store.dart';
 
 class AppScope extends InheritedNotifier<Listenable> {
   AppScope({super.key, required this.store, required this.router, required super.child})
-      : super(notifier: Listenable.merge([store, router, AppSettings.shared]));
+      : super(notifier: Listenable.merge([store, router, AppSettings.shared, HomeworkStore.shared]));
 
   final NoticeStore store;
   final AppRouter router;

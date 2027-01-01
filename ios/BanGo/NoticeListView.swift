@@ -1,11 +1,9 @@
-// 公告時間軸、單則公告、公告內頁，以及打開校網原文的 Safari。排版參考 RSS 閱讀器：
-//   - 左上角玻璃膠囊：側邊欄按鈕 ｜ 標題、副標、箭頭；捲下去之後點標題或箭頭會跳出「捲動到」選單
-//     （上次讀到的地方／最上面），在最上面時點了沒反應。右上角膠囊：重新整理、搜尋
+// 公告時間軸、單則公告、公告內頁，以及打開校網原文的 Safari。版面照 JuanGo：
+//   - 時間軸照「字庫」：大標題、搜尋框，下面依日期分組，同一天的公告在同一張卡片裡，一則一列
+//   - 右上角膠囊：「捲動到」選單（上次讀到的地方／最上面）、重新整理。再點一次分頁也會捲回最上面
 //   - 長按一則公告跳出選單：閱讀原文、複製連結、分享（RowMenu.swift）
-//   - 每則公告：圓形來源頭像 + 來源名稱 + 分類，右上角是「3h」，下面是粗體標題、灰色摘要、圖片
-//   - 最後看的那則用立體的玻璃卡片標出來；分隔線是暗線＋亮線的溝，回來時知道看到哪裡
-//   - 內頁：來源、大標題、日期、圖片、內文，最後是「原文」連結；往左滑換到上面那則（比較新的）
-// 玻璃效果都是系統的導覽列和工具列自己產生的，沒有自己畫。
+//   - 最後看的那則左邊有主色的短條，回來時知道看到哪裡
+//   - 內頁照單字頁：大標題、日期、標籤、細線，下面一段一段的小標題加卡片；往左滑換到上面那則（比較新的）
 
 import SafariServices
 import SwiftUI
@@ -15,10 +13,13 @@ struct NoticeTimeline: View {
     @Environment(NoticeStore.self) private var store
     @Environment(Router.self) private var router
     let filter: NoticeFilter
+    /// 這個時間軸本身是哪個分頁；從「分類」打開的是 nil，左上角有返回鈕
+    var tab: RootTab?
 
-    private var query: String { router.searching ? router.searchQuery : "" }
-    @State private var atTop = true  // 列表在最上面：標題的「捲動到」選單不用開
-    @State private var scroller = ListScroller()  // 「捲動到」用系統的捲動（有動畫、滑動中也有效）
+    @State private var query = ""
+    @State private var scroller = ListScroller()
+    @State private var jumps = 0                  // 選單點了幾次「上次讀到的地方」
+
 
     /// 這個時間軸的公告；有在搜尋就只留標題或內文符合的
     private var shown: [Notice] {
@@ -30,158 +31,132 @@ struct NoticeTimeline: View {
 
     var body: some View {
         let visible = shown  // 每次重畫只篩選一次
-        let title = store.title(filter)
-        ScrollViewReader { proxy in
-            List {
-                ForEach(visible) { notice in
-                    Button {
-                        // 已經點進內頁（或正在過去）就不會再開一次；visible 讓內頁往左滑時知道上面那則是哪一則
-                        guard router.rowMenu == nil else { return }  // 剛長按打開選單，放開時不要換頁
-                        router.open(notice, in: visible)
-                    } label: {
-                        NoticeRow(notice: notice)
-                    }
-                    .buttonStyle(CardPressStyle(highlighted: notice.id == router.lastOpened
-                                                || notice.id == router.rowMenu?.notice.id))
-                    // 長按：自己畫的玻璃選單（RowMenu.swift），不用系統的 contextMenu
-                    .modifier(RowMenuTrigger(notice: notice))
-                    // 每一則外面都留 14pt，卡片裡面再留 16pt，所以文字離螢幕邊 30pt。
-                    // 不管有沒有卡片，大小都一樣，點下去排版不會跳。
-                    // 上 6、下 8：分隔線（2pt）畫在這一行的最下面，這樣卡片上下到分隔線都剛好空 6pt，分隔線在正中間
-                    .listRowInsets(EdgeInsets(top: 6, leading: 14, bottom: 8, trailing: 14))
-                    // 分隔線自己畫：系統的只有一條線，這裡是「暗線＋亮線」像刻出來的溝，離螢幕邊 32pt
-                    .listRowBackground(Color.paper.overlay(alignment: .bottom) { Groove().padding(.horizontal, 32) }
-                        .background(ScrollViewFinder(scroller: scroller)))  // 找到列表底下系統的捲動區
-                    .listRowSeparator(.hidden)
-                    .id(notice.id)
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            // 工具列底下是一整條不透明的模糊底，下緣一條硬邊的線（不是漸層的 soft）
-            .scrollEdgeEffectStyle(.hard, for: .top)
-            // 在最上面時，工具列後面是一整片紙張顏色，沒有底也沒有線；捲下去才出現
-            .scrollEdgeEffectHidden(atTop && !router.searching, for: .top)
-            // 硬邊的光影（亮線、暗線、陰影）系統畫不出來，自己疊上去
-            .overlay(alignment: .top) {
-                // 搜尋時搜尋列一直蓋在內容上面，所以就算在最上面也要有硬邊
-                BarEdgeShade().opacity(atTop && !router.searching ? 0 : 1)
-                    .animation(.easeOut(duration: 0.2), value: atTop && !router.searching)
-            }
-            .paperBackground()
-            .refreshable { await store.refresh() }
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < 1 } action: { _, top in
-                atTop = top
-            }
-            .overlay { placeholder(isEmpty: visible.isEmpty) }
-            // 打開公告、或在內頁往左滑換到上面那則時，時間軸把那則捲到中間：回到列表就看得到剛剛讀到哪。
-            // 用系統的捲動動畫（ListScroller），跟內頁滑進來同時進行；
-            // proxy.scrollTo 在 List 裡沒有動畫，點了靠下面的公告，時間軸會瞬移一下
-            .onChange(of: router.lastOpened) { _, id in
-                guard let id, router.depth > Router.Depth.timeline,
-                      let row = visible.firstIndex(where: { $0.id == id }) else { return }
-                if scroller.scrollView != nil {
-                    scroller.scrollTo(row: row)
-                } else {
-                    proxy.scrollTo(id, anchor: .center)
-                }
-            }
-            .scrollDismissesKeyboard(.immediately)  // 往下捲就收鍵盤，方便看結果
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(removing: .title)  // 標題改放在左上角的膠囊裡
-            .toolbar {
-                // 搜尋時工具列的按鈕先收起來，搜尋列蓋在同一個位置（SearchBar，PageStack 疊上去的）。
-                // 留一個看不見的項目：工具列整個空掉的話，系統就不畫硬邊和模糊，搜尋列底下內容會直接透出來
-                if router.searching {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Color.clear.frame(width: 1, height: 44).accessibilityHidden(true)
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                } else {
-                    ToolbarItem(placement: .topBarLeading) {
-                        HStack(spacing: 11) {
-                            // 回到側邊欄（這裡放側邊欄圖示，不是返回箭頭）
-                            Button { router.back() } label: {
-                                Image(systemName: "sidebar.left")
-                            }
-                            .accessibilityLabel(L("側邊欄", "Sidebar"))
-                            // 分隔線跟時間軸的一樣：暗線＋亮線的刻痕，只是轉成直的
-                            HStack(spacing: 0) {
-                                Color.edgeDark.frame(width: 1)
-                                Color.grooveLight.frame(width: 1)
-                            }
-                            .frame(height: 26)
-                            // 標題和箭頭是同一顆按鈕：跳出「捲動到」選單
-                            Menu {
-                                Section(L("捲動到", "Scroll To")) {
-                                    Button {
-                                        if let row = visible.firstIndex(where: { $0.id == router.lastOpened }) { scroller.scrollTo(row: row) }
-                                    } label: {
-                                        Label(L("上次讀到的地方", "Where I Left Off"), systemImage: "arrow.turn.up.right")
-                                        Text(L("回到剛剛看的那則", "Back to the last notice you read"))  // 選單裡的第二行灰字
-                                    }
-                                    .disabled(!visible.contains { $0.id == router.lastOpened })
-                                    Button {
-                                        scroller.scrollToTop()
-                                    } label: {
-                                        Label(L("最上面", "Top"), systemImage: "arrow.up.to.line")
-                                        Text(L("回到最新的公告", "Back to the newest notice"))
-                                    }
-                                }
-                            } label: {
-                                HStack(spacing: 10) {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(title).font(.app(.headline)).foregroundStyle(Color.ink)
-                                        Text(store.subtitle(filter)).font(.app(.footnote, .medium)).foregroundStyle(Color.inkSecondary)
-                                    }
-                                    .lineLimit(1)
-                                    // 先限制最寬 190，再用 fixedSize 讓工具列照文字寬度排，不然會被擠到看不見
-                                    .frame(maxWidth: 190, alignment: .leading)
-                                    .fixedSize()
-                                    // 在最上面時是淡灰色，捲下去才變深
-                                    Image(systemName: "arrow.up.circle")
-                                        .foregroundStyle(atTop ? AnyShapeStyle(Color.inkTertiary) : AnyShapeStyle(Color.ink))
-                                }
-                            }
-                            .allowsHitTesting(!atTop)  // 已經在最上面：點了沒反應
-                            .accessibilityLabel(L("捲動到", "Scroll To"))
+        NavigationStack {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    // 每一則是清單裡獨立的一項，只排看得到的幾則。一天的公告又高又多，
+                    // 整天做成一張卡片的話全部要一次畫完、再裁圓角，捲起來很卡
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        // 停班停課：打開 App 第一眼就看得到（只放在分頁的時間軸最上面）
+                        if tab != nil { ClosureBanner().padding(.bottom, Self.gap) }
+                        SearchRow(text: $query, prompt: L("搜尋標題和內文", "Search titles and text"))
+                            .padding(.bottom, Self.gap)
+                        if visible.isEmpty { placeholder }
+                        ForEach(NoticeDay.group(visible)) { day in
+                            Text(day.label)
+                                .font(.app(.subheadline, .semibold))
+                                .foregroundStyle(Color.inkSecondary)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.horizontal, 16)
+                                .padding(.bottom, 6)
+                            rows(day.notices, visible)
                         }
-                        .padding(.horizontal, 2)
                     }
-                    // 兩個按鈕放在同一個 ToolbarItemGroup，系統會把它們包在同一顆玻璃膠囊裡
-                    ToolbarItemGroup(placement: .topBarTrailing) {
-                        RefreshButton()
-                        Button {
-                            withAnimation(.spring(duration: 0.3, bounce: 0)) { router.searching = true }
-                        } label: {
-                            Image(systemName: "magnifyingglass")
-                        }
-                        .accessibilityLabel(L("搜尋", "Search"))
-                    }
+                    .pageContent()
+                    .background(ScrollViewFinder(scroller: scroller))
                 }
+                .refreshable { await store.refresh() }
+                .inkPage(scroller, tab: tab)
+                // 打開公告、或在內頁往左滑換到上面那則時，時間軸把那則捲到中間：回到列表就看得到剛剛讀到哪。
+                // 每個分頁各有一個時間軸，只有正在看的那個要捲
+                .onChange(of: router.lastOpened) { _, id in
+                    guard let id, router.article != nil, router.isCurrent(filter, tab: tab) else { return }
+                    scroll(to: id, in: visible, proxy)
+                }
+                .onChange(of: jumps) {
+                    if let id = router.lastOpened { scroll(to: id, in: visible, proxy) }
+                }
+                .scrollDismissesKeyboard(.immediately)  // 往下捲就收鍵盤，方便看結果
+                .navigationTitle(store.title(filter))
             }
-            .tint(Color.ink)  // 工具列圖示用深灰色
+        }
+        .inkBar {
+            if tab == nil {
+                CircleButton(icon: "chevron.left", label: L("返回", "Back")) { router.back() }
+            }
+        } trailing: {
+            scrollMenu(visible)
         }
     }
 
-    @ViewBuilder private func placeholder(isEmpty: Bool) -> some View {
-        if store.data == nil && store.isLoading {
-            ProgressView(L("載入公告中…", "Loading notices…"))
-        } else if store.data == nil, let error = store.errorMessage {
-            ContentUnavailableView {
-                Label(L("無法載入公告", "Can’t Load Notices"), systemImage: "wifi.slash")
-            } description: {
-                Text(error)
-            } actions: {
-                Button(L("重試", "Retry")) { Task { await store.refresh() } }
-                    .buttonStyle(.glassProminent)
+    private static let gap: CGFloat = 18
+
+    /// 一天的公告看起來是一張卡片，實際上每一則各畫自己那一段
+    private func rows(_ notices: [Notice], _ visible: [Notice]) -> some View {
+        ForEach(Array(notices.enumerated()), id: \.element.id) { index, notice in
+            let first = index == 0, last = index == notices.count - 1
+            VStack(spacing: 0) {
+                if !first { Divider() }
+                Button {
+                    // 已經點進內頁（或正在過去）就不會再開一次；visible 讓內頁往左滑時知道上面那則是哪一則
+                    guard router.menu == nil else { return }  // 剛長按打開選單，放開時不要換頁
+                    router.open(notice, in: visible)
+                } label: {
+                    NoticeRow(notice: notice, marked: notice.id == router.lastOpened || notice.id == router.menu?.noticeID)
+                }
+                .buttonStyle(.press)
+                // 長按：自己畫的選單（RowMenu.swift），不用系統的 contextMenu
+                .modifier(RowMenuTrigger(notice: notice))
             }
-        } else if store.data != nil && isEmpty {
-            if query.isEmpty {
-                ContentUnavailableView(emptyTitle, systemImage: "tray", description: Text(emptyMessage))
+            .padding(.horizontal, 16)
+            .padding(.top, first ? 4 : 0)
+            .padding(.bottom, last ? 4 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { CardSlice(first: first, last: last) }
+            .padding(.trailing, Ink.shift.width)
+            .padding(.bottom, last ? Ink.shift.height + Self.gap : 0)
+            .id(notice.id)
+        }
+    }
+
+    /// 捲到一則公告（放在畫面中間）。還沒排出來的那段高度是估的，排出來以後再對準一次
+    private func scroll(to id: Notice.ID, in visible: [Notice], _ proxy: ScrollViewProxy) {
+        scroller.halt()
+        guard visible.contains(where: { $0.id == id }) else { return }
+        withAnimation(Router.animation) { proxy.scrollTo(id, anchor: .center) }
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            withAnimation(Router.animation) { proxy.scrollTo(id, anchor: .center) }
+        }
+    }
+
+    /// 右上角的膠囊：「捲動到」會從這顆膠囊展開成選單，旁邊是重新整理
+    private func scrollMenu(_ visible: [Notice]) -> some View {
+        MorphCapsule(header: L("捲動到", "Scroll To"), items: {
+            [PopMenu.Item(title: L("上次讀到的地方", "Where I Left Off"), subtitle: L("回到剛剛看的那則", "Back to the last notice you read"),
+                          icon: "arrow.turn.up.right", enabled: visible.contains { $0.id == router.lastOpened }) { jumps += 1 },
+             PopMenu.Item(title: L("最上面", "Top"), subtitle: L("回到最新的公告", "Back to the newest notice"),
+                          icon: "arrow.up.to.line") { scroller.scrollToTop() }]
+        }) { press in
+            HStack(spacing: 4) {
+                BarIcon("arrow.up.arrow.down").modifier(press).accessibilityLabel(L("捲動到", "Scroll To"))
+                RefreshButton()
+            }
+            .buttonStyle(.press)
+            .frame(height: Ink.control)
+        }
+    }
+
+    @ViewBuilder private var placeholder: some View {
+        if !AppSettings.shared.school.hasData {
+            EmptyState(title: L("沒有選學校", "No School Selected"), icon: "building.columns",
+                       message: L("到設定選一間學校，就能看那間的公告", "Pick a school in Settings to see its notices")) { EmptyView() }
+        } else if store.data == nil && store.isLoading {
+            ProgressView(L("載入公告中…", "Loading notices…"))
+                .font(.app(.subheadline))
+                .frame(maxWidth: .infinity)
+                .padding(.top, 60)
+        } else if store.data == nil, let error = store.errorMessage {
+            EmptyState(title: L("無法載入公告", "Can’t Load Notices"), icon: "wifi.slash", message: error) {
+                Button(L("重試", "Retry")) { Task { await store.refresh() } }
+                    .buttonStyle(PillButtonStyle(prominent: true, compact: true))
+            }
+        } else if store.data != nil {
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                EmptyState(title: emptyTitle, icon: "tray", message: emptyMessage)
             } else {
-                ContentUnavailableView.search(text: query)
+                EmptyState(title: L("找不到「\(query)」", "No Results for “\(query)”"), icon: "magnifyingglass",
+                           message: L("換個關鍵字試試", "Try another keyword"))
             }
         }
     }
@@ -191,46 +166,7 @@ struct NoticeTimeline: View {
     }
 
     private var emptyMessage: String {
-        filter == .mine ? L("到「設定」打開想看的類別", "Turn on categories in Settings") : L("下拉可以重新整理", "Pull down to refresh")
-    }
-}
-
-/// 公告的點擊效果：按下去或是最後看的那則，背後出現立體的玻璃卡片
-private struct CardPressStyle: ButtonStyle {
-    let highlighted: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        PressedCard(label: configuration.label, isPressed: configuration.isPressed, highlighted: highlighted)
-    }
-}
-
-/// 按下去的樣子：立刻亮起玻璃卡片；按住超過 0.2 秒才往下沉（縮小一點），放開彈回來。
-/// 不一碰到就沉：手指只是要捲動時，卡片不會先縮一下
-private struct PressedCard<Label: View>: View {
-    let label: Label
-    let isPressed: Bool
-    let highlighted: Bool
-    @State private var sunk = false
-
-    var body: some View {
-        label
-            .padding(16)
-            .background {
-                // 立體的玻璃卡片（外圈暗線、內圈亮線、淡陰影），圓角約 18pt。
-                // 要顯示時才放進去：放一張透明度 0 的卡片在每一則後面，捲動時每一則都還要算一次陰影和漸層，會卡
-                if isPressed || highlighted {
-                    GlassCard(cornerRadius: 18).transition(.opacity)
-                }
-            }
-            .contentShape(.rect(cornerRadius: 18))
-            .scaleEffect(sunk ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.15), value: isPressed)
-            .animation(.spring(duration: 0.3, bounce: 0.3), value: sunk)
-            .task(id: isPressed) {
-                guard isPressed else { sunk = false; return }
-                try? await Task.sleep(for: .milliseconds(200))
-                if !Task.isCancelled { sunk = true }
-            }
+        filter == .mine ? L("到設定打開想看的類別", "Turn on categories in Settings") : L("下拉可以重新整理", "Pull down to refresh")
     }
 }
 
@@ -248,15 +184,16 @@ struct RefreshButton: View {
         } label: {
             // 更新中箭頭一直轉，更新完轉完這一圈再停；停好了才解鎖
             SpinningArrow(spinning: store.isLoading, dimmed: locked) { finishing = false }
+                // 轉的時候要繞圓心，圓心擺正中間整顆就偏高（箭頭尖往上凸）：往下挪回來，跟旁邊的圖示對齊
+                .offset(y: 2)
+                .frame(width: Ink.control, height: Ink.control)
+                .contentShape(.rect)
         }
-        // 不能按：工具列按鈕的標籤是自己畫的（UIKit），只加 disabled 擋不住、看起來也沒變，
-        // 所以直接不收觸控，箭頭也變淡（照樣在轉）
-        .disabled(locked)
+        // 不能按的時候不收觸控，箭頭自己變淡（照樣在轉）
         .allowsHitTesting(!locked)
         .onChange(of: store.isLoading) { _, loading in
             if loading { finishing = true }  // 開始轉就鎖住，等箭頭說轉完了才解開
         }
-        .tint(Color.ink)
         .accessibilityLabel(L("重新整理", "Refresh"))
     }
 }
@@ -272,7 +209,7 @@ struct SpinningArrow: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIImageView {
         let view = UIImageView(image: Self.centered(Self.symbol))
-        view.tintColor = UIColor(Color.ink)
+        view.tintColor = UIColor(Color.brand)
         view.contentMode = .center
         view.setContentHuggingPriority(.required, for: .horizontal)
         view.setContentHuggingPriority(.required, for: .vertical)
@@ -283,7 +220,7 @@ struct SpinningArrow: UIViewRepresentable {
     /// 在電腦上把 arrow.clockwise 畫出來逐點量過：圓心在圖片寬 49.5%、高 57.6% 的地方。
     /// 重新畫一張正方形的圖，讓圓心剛好在正中間，轉起來就在原地
     private static let symbol = UIImage(systemName: "arrow.clockwise",
-                                        withConfiguration: UIImage.SymbolConfiguration(textStyle: .body, scale: .large))
+                                        withConfiguration: UIImage.SymbolConfiguration(textStyle: .title3))
 
     private static func centered(_ image: UIImage?) -> UIImage? {
         guard let image else { return nil }
@@ -299,7 +236,7 @@ struct SpinningArrow: UIViewRepresentable {
 
     func updateUIView(_ view: UIImageView, context: Context) {
         // 更新中變淡，看得出來現在不能按
-        let tint = UIColor(dimmed ? Color.inkTertiary : Color.ink)
+        let tint = UIColor(dimmed ? Color.inkTertiary : Color.brand)
         if view.tintColor != tint {
             UIView.transition(with: view, duration: 0.2, options: .transitionCrossDissolve) { view.tintColor = tint }
         }
@@ -336,9 +273,56 @@ struct SpinningArrow: UIViewRepresentable {
     }
 }
 
-/// 單則公告
+/// 卡片的一段：跟 outlinedHardShadow 一樣的底色、墨線和硬陰影，只有頭尾兩段有圓角。
+/// 用畫布畫一次，不裁圖層
+private struct CardSlice: View {
+    let first: Bool, last: Bool
+
+    var body: some View {
+        // 右邊和最後一段的下面多留陰影的位置
+        let right = Ink.shift.width, below = last ? Ink.shift.height : 0
+        Canvas { context, size in
+            let over = Ink.card * 2
+            // 不是頭尾的那一邊把圓角推到畫布外面
+            let top = first ? 0 : -over
+            let bottom = size.height - below + (last ? 0 : over)
+            let box = CGRect(x: 0, y: top, width: size.width - right, height: bottom - top)
+            let shape = RoundedRectangle(cornerRadius: Ink.card, style: .continuous)
+            context.fill(shape.path(in: box.offsetBy(dx: Ink.shift.width, dy: Ink.shift.height)), with: .color(.inkShadow))
+            context.fill(shape.path(in: box), with: .color(.cardFill))
+            context.stroke(shape.path(in: box.insetBy(dx: Ink.line / 2, dy: Ink.line / 2)), with: .color(.inkOutline), lineWidth: Ink.line)
+        }
+        .padding(.trailing, -right)
+        .padding(.bottom, -below)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// 同一天的公告
+private struct NoticeDay: Identifiable {
+    let id: String
+    var notices: [Notice]
+    var label: String { Notice.dayLabel(id) }
+
+    static func group(_ notices: [Notice]) -> [NoticeDay] {
+        var days: [NoticeDay] = [], index: [String: Int] = [:]
+        for notice in notices {
+            if let i = index[notice.day] {
+                days[i].notices.append(notice)
+            } else {
+                index[notice.day] = days.count
+                days.append(NoticeDay(id: notice.day, notices: [notice]))
+            }
+        }
+        return days
+    }
+}
+
+/// 卡片裡的一則公告：來源頭像、名稱、分類、時間，下面標題和摘要最多各四行，有圖就放圖
 struct NoticeRow: View {
     let notice: Notice
+    var marked = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -364,7 +348,7 @@ struct NoticeRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(notice.title)
                     .font(.app(.headline))
-                    .foregroundStyle(notice.isUrgent ? Color.red : Color.ink)
+                    .foregroundStyle(notice.isUrgent ? Color.urgent : Color.ink)
                     .lineLimit(4)
                 if !notice.summary.isEmpty {
                     Text(notice.summary)
@@ -381,7 +365,14 @@ struct NoticeRow: View {
         }
         // 跟學生無關的公告整則淡一點
         .opacity(notice.forStudents ? 1 : 0.5)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // 最後看的、長按中的那一則：左邊亮起主色短條
+        .overlay(alignment: .leading) {
+            if marked {
+                Capsule().fill(Color.brand).frame(width: 4).padding(.vertical, 14).offset(x: -10).accessibilityHidden(true)
+            }
+        }
         .contentShape(.rect)
     }
 
@@ -394,9 +385,9 @@ struct NoticeRow: View {
     }
 }
 
-/// 公告內頁的一則：排版參考 RSS 閱讀器的文章頁。每一則有自己的 NavigationStack 和工具列，工具列跟著那一頁一起滑。
+/// 公告內頁的一則。每一則有自己的 NavigationStack 和工具列，工具列跟著那一頁一起滑。
 /// 往左滑換到時間軸上面那則（比較新的）、往右滑回時間軸，都由 PageStack 處理：
-/// 拉進來的那則跟三層頁面是同一排的頁面（不是包在這一頁裡面），
+/// 拉進來的那則跟其他頁面是同一排（不是包在這一頁裡面），
 /// 兩層頁面疊在一起裁圓角的話，拉進來那則的內文不會畫出來
 struct NoticeDetailView: View {
     @Environment(Router.self) private var router
@@ -409,23 +400,24 @@ struct NoticeDetailView: View {
                 .paperBackground()
                 .navigationBarTitleDisplayMode(.inline)  // 標題在內文裡，導覽列不用留大標題的空間
                 .toolbar(removing: .title)
-                .toolbar { toolbar }
-                .tint(Color.ink)
+                .toolbar {
+                    // 看不見的項目：工具列整個空掉的話，系統就不畫捲動時上緣的模糊，內文會直接疊在狀態列上
+                    ToolbarItem(placement: .topBarLeading) {
+                        Color.clear.frame(width: 1, height: 44).accessibilityHidden(true)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
         }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        // 返回時間軸（內頁是自己那一層的第一頁，系統不會自動放返回鍵）
-        ToolbarItem(placement: .topBarLeading) {
-            Button { router.back() } label: { Image(systemName: "chevron.left") }
-                .accessibilityLabel(L("返回", "Back"))
-        }
-        if let url = URL(string: notice.url) {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { SafariPage.open(url) } label: { Image(systemName: "safari") }
-                    .accessibilityLabel(L("閱讀原文", "Open Original"))
-                ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
+        .inkBar {
+            CircleButton(icon: "chevron.left", label: L("返回", "Back")) { router.back() }
+        } trailing: {
+            if let url = notice.webURL {
+                BarCapsule {
+                    Button { SafariPage.open(url) } label: { BarIcon("safari") }
+                        .accessibilityLabel(L("閱讀原文", "Open Original"))
+                    ShareLink(item: url) { BarIcon("square.and.arrow.up") }
+                        .accessibilityLabel(L("分享", "Share"))
+                }
             }
         }
     }
@@ -436,65 +428,49 @@ private struct NoticeArticle: View, Equatable {
     let notice: Notice
 
     var body: some View {
+        let paragraphs = notice.content.split(separator: "\n").map(String.init)
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 10) {
-                    SourceAvatar(source: notice.source, size: 34)
-                    Text(URL(string: notice.url)?.host() ?? "")
-                        .font(.app(.headline))
-                        .foregroundStyle(Color.ink)
-                }
-                .padding(.bottom, 14)
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(notice.title)
+                        .font(.app(.title, .bold))
+                        .foregroundStyle(notice.isUrgent ? Color.urgent : Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                Text(notice.title)
-                    .font(.app(.largeTitle, .bold))
-                    .foregroundStyle(notice.isUrgent ? Color.red : Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(notice.longDate)
+                        // 學校 · 分類，有處室（北一女、成功、中山）再加處室
+                        Text(([AppSettings.shared.school.displayName, TagName.display(SourceStyle.name(notice.source)), notice.dept]
+                            .filter { !$0.isEmpty }).joined(separator: " · "))
+                    }
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Color.inkSecondary)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(notice.longDate)
-                    // 學校 · 分類，有處室（北一女、成功、中山）再加處室
-                    Text(([AppSettings.shared.school.displayName, TagName.display(SourceStyle.name(notice.source)), notice.dept]
-                        .filter { !$0.isEmpty }).joined(separator: " · "))
-                }
-                .font(.app(.subheadline, .semibold))
-                .foregroundStyle(Color.inkSecondary)
-                .padding(.top, 8)
-
-                if !notice.tags.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    if !notice.tags.isEmpty {
                         // 點分類／主題直接跳到那一類的時間軸
-                        ForEach(notice.tags, id: \.self) { tag in
-                            TagLink(tag: tag)
+                        FlowLayout(spacing: 6, lineSpacing: 6) {
+                            ForEach(notice.tags, id: \.self) { TagLink(tag: $0) }
                         }
                     }
-                    .font(.app(.body, .semibold))
-                    .foregroundStyle(Color.brand)
-                    .padding(.top, 24)
+                    Divider().padding(.vertical, 4)
                 }
 
-                if let imageURL = notice.imageURL {
-                    NoticeImage(url: imageURL)
-                        .padding(.top, 24)
-                }
+                if !NoticeAgent.candidates(for: notice).isEmpty { AgentSection(notice: notice) }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(notice.content.split(separator: "\n").enumerated()), id: \.offset) { _, paragraph in
-                        Text(Linkify.attributed(String(paragraph)))  // 內文裡的網址變成可以點的連結
-                    }
-                    // 「原文」連結用主色
-                    if let url = URL(string: notice.url) {
-                        Button { SafariPage.open(url) } label: {
-                            Text(L("[原文]", "[Original]")).fontWeight(.semibold)
+                if !paragraphs.isEmpty || notice.imageURL != nil {
+                    ArticleSection(title: L("內文", "Notice")) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            if let imageURL = notice.imageURL { NoticeImage(url: imageURL) }
+                            ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                                Text(Linkify.attributed(paragraph))  // 內文裡的網址變成可以點的連結
+                            }
                         }
-                        .foregroundStyle(Color.brand)
+                        .font(.app(.body))
+                        .foregroundStyle(Color.ink)
+                        .lineSpacing(5)
+                        .textSelection(.enabled)
                     }
                 }
-                .font(.app(.body))
-                .foregroundStyle(Color.ink)  // 內文跟標題同一個顏色
-                .lineSpacing(5)
-                .textSelection(.enabled)
-                .padding(.top, 24)
 
                 // 校網內頁的附件（PDF 每頁直接放上來）和參考網站。
                 // 五間學校的內頁格式都看得懂（ExtrasLoader.supports）
@@ -504,14 +480,13 @@ private struct NoticeArticle: View, Equatable {
             }
             // 撐滿整個寬度、靠左：不然內容短的公告整塊比較窄，會被捲動區置中，每則左右留的空不一樣
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 22)
-            .padding(.top, 8)
-            .padding(.bottom, 40)
+            .padding(.horizontal, Ink.page)
+            .padding(.top, 18)
+            .padding(.bottom, 30)
         }
-        // 上方安全區：內文捲到導覽列底下時，越往上越模糊、越暗（iOS 26 的捲動邊緣效果）
+        // 內文捲到導覽列底下時，越往上越模糊（iOS 26 的捲動邊緣效果）
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .background { Color.paper.ignoresSafeArea() }  // 不透明：換頁時才蓋得住後面那則
-        // 內文連結用 App 裡的 Safari 打開（跟「原文」一樣），不要跳出 App
+        // 內文連結用 App 裡的 Safari 打開（跟「閱讀原文」一樣），不要跳出 App
         .environment(\.openURL, OpenURLAction { url in
             guard ["http", "https"].contains(url.scheme?.lowercased()) else { return .systemAction }
             SafariPage.open(url)
@@ -520,7 +495,7 @@ private struct NoticeArticle: View, Equatable {
     }
 }
 
-/// 內頁的分類／主題：點了跳到那一類的時間軸
+/// 內頁的分類／主題標籤：點了跳到那一類的時間軸
 private struct TagLink: View {
     @Environment(Router.self) private var router
     let tag: String
@@ -530,10 +505,9 @@ private struct TagLink: View {
             // tags 裡主題前面有 #，篩選用的名稱不含 #
             router.jump(to: .tag(tag.hasPrefix("#") ? String(tag.dropFirst()) : tag))
         } label: {
-            Label(TagName.displayTag(tag), systemImage: "circle.fill")
-                .labelStyle(BulletLabelStyle())
+            DetailTag(text: TagName.displayTag(tag)).contentShape(.rect.inset(by: -8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityHint(L("打開這一類的公告", "Show notices in this category"))
     }
 }
@@ -562,16 +536,6 @@ enum Linkify {
     }
 }
 
-/// 前面是小圓點的清單樣式
-private struct BulletLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            configuration.icon.font(.system(size: 6)).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 3 }
-            configuration.title
-        }
-    }
-}
-
 /// 在 App 裡用 Safari 打開校網原文。
 /// 原文是公告內頁的下一層，從右邊推進來，不是從下面彈出來的卡片；
 /// 看完按左上角，或從螢幕左邊緣往右滑，就回到公告。
@@ -589,81 +553,103 @@ enum SafariPage {
     }
 }
 
-/// 搜尋列。不用系統的 searchable，自己做成玻璃彈出框：
-/// 系統的搜尋框第一次會出現在鍵盤上面、之後又跑到最上面，而且打開、關閉時整個列表會重建，畫面會抽動。
-/// 這裡在時間軸那一頁的最上面疊一層，剛好蓋在工具列的位置（工具列的按鈕這時候收起來了），列表完全不動
-struct SearchBar: View {
-    @Environment(Router.self) private var router
-    @FocusState private var focused: Bool
+// MARK: - 捲動
 
-    var body: some View {
-        @Bindable var router = router
-        if router.searching {
-            HStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Color.inkSecondary)
-                    TextField(L("搜尋標題和內文", "Search titles and text"), text: $router.searchQuery)
-                        .focused($focused)
-                        .submitLabel(.search)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                        .foregroundStyle(Color.ink)
-                    if !router.searchQuery.isEmpty {
-                        Button { router.searchQuery = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(Color.inkTertiary)
-                        }
-                        .accessibilityLabel(L("清除", "Clear"))
-                    }
-                }
-                .font(.app(.body))
-                .padding(.horizontal, 16)
-                .frame(height: 44)
-                .glassEffect(.regular.interactive(), in: .capsule)
-
-                Button {
-                    // 先收鍵盤再收搜尋列：等搜尋列動畫跑完才收的話，鍵盤會慢半拍
-                    focused = false
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    router.closeSearch()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.app(.body, .medium))
-                        .foregroundStyle(Color.ink)
-                        .frame(width: 44, height: 44)
-                }
-                .glassEffect(.regular.interactive(), in: .circle)
-                .accessibilityLabel(L("關閉搜尋", "Close Search"))
-            }
-            .padding(.horizontal, 16)
-            .transition(.opacity.combined(with: .scale(scale: 0.96)))
-            .onAppear { focused = true }
-            // 從搜尋結果點進公告就收鍵盤：不然打開原文再回來，系統會把焦點還給搜尋框、鍵盤又跳出來
-            .onChange(of: router.depth) { _, depth in
-                if depth != Router.Depth.timeline { focused = false }
-            }
-        }
-    }
-}
-
-/// 「捲動到」：直接用 List 底下系統的捲動區（UICollectionView）。
-/// SwiftUI 的 proxy.scrollTo 在 List 裡沒有動畫（直接瞬移），而且列表還在慣性滑動時會被滑動蓋掉、看起來沒反應；
-/// 系統的 setContentOffset / scrollToItem 會先停下慣性，再用跟點狀態列一樣的動畫捲過去
-final class ListScroller {
+/// 直接用 ScrollView 底下系統的捲動區，捲回大標題展開的最上面。
+/// SwiftUI 的 proxy.scrollTo 只會捲到大標題縮小後的頂端
+@MainActor final class ListScroller: NSObject {
     weak var scrollView: UIScrollView?
+    /// 大標題完全展開、停在最上面時，上方的高度。大標題縮小後系統回報的高度比較小，
+    /// 只捲到那裡的話大標題不會展開，所以要記住展開時的
+    var restInset: CGFloat = 0
 
+    private var link: CADisplayLink?
+    private var start: CFTimeInterval = 0
+    private var from: CGFloat = 0, last: CGFloat = 0
+    private var eased: CGFloat = 0, easedAtFrom: CGFloat = 0
+
+    /// 自己逐格捲（減速、不回彈），一次捲到大標題展開的最上面；手指一碰就停
     func scrollToTop() {
         guard let view = scrollView else { return }
-        view.setContentOffset(CGPoint(x: view.contentOffset.x, y: -view.adjustedContentInset.top), animated: true)
+        link?.invalidate()
+        view.setContentOffset(view.contentOffset, animated: false)  // 先停下還在滑的慣性
+        from = view.contentOffset.y
+        last = from
+        eased = 0
+        easedAtFrom = 0
+        guard from + max(restInset, view.adjustedContentInset.top) > 0.5 else { return }
+        start = CACurrentMediaTime()
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
     }
 
-    func scrollTo(row: Int) {
-        guard let view = scrollView as? UICollectionView, view.numberOfSections > 0,
-              row < view.numberOfItems(inSection: 0) else { return }
-        view.scrollToItem(at: IndexPath(item: row, section: 0), at: .centeredVertically, animated: true)
+    @objc private func tick() {
+        guard let view = scrollView, !view.isTracking else { return stop() }
+        let progress = min(1, (CACurrentMediaTime() - start) / 0.45)
+        let e = 1 - pow(1 - CGFloat(progress), 3)
+        let target = -max(restInset, view.adjustedContentInset.top)
+        let now = view.contentOffset.y
+        // 大標題展開時系統會自己移動一段：從那裡接著捲，不要拉回原本的路線
+        if abs(now - last) > 0.5 { from = now; easedAtFrom = eased }
+        view.contentOffset.y = easedAtFrom >= 1 ? target : from + (target - from) * (e - easedAtFrom) / (1 - easedAtFrom)
+        last = view.contentOffset.y
+        eased = e
+        if progress >= 1 {
+            stop()
+            // 記住的高度如果是舊的，會多捲幾點：回到真正的最上面
+            let rest = -view.adjustedContentInset.top
+            if view.contentOffset.y < rest { view.contentOffset.y = rest }
+        }
+    }
+
+    /// 停下自己的捲動和手指甩出去的慣性：還在滑的時候，proxy.scrollTo 會被蓋掉、看起來沒反應
+    func halt() {
+        stop()
+        if let view = scrollView { view.setContentOffset(view.contentOffset, animated: false) }
+    }
+
+    private func stop() {
+        link?.invalidate()
+        link = nil
     }
 }
 
-/// 放在列表每一行的背景裡：往上找到包住它的捲動區，記下來（找到一次就好）
+/// 有大標題的一頁：頁底、停在最上面時不畫工具列的底、再點一次分頁捲回最上面
+private struct InkPage: ViewModifier {
+    let scroller: ListScroller
+    let tab: RootTab?
+    @State private var atTop = true
+    @State private var settle: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .paperBackground()
+            .scrollEdgeEffectHidden(atTop, for: .top)
+            .onScrollGeometryChange(for: [CGFloat].self) { [$0.contentInsets.top, $0.contentOffset.y] } action: { _, new in
+                let distance = new[0] + new[1]
+                if atTop != (distance <= 4) { atTop = distance <= 4 }
+                // 停在最上面才算數；剛出現時高度會先跳一下再落定，穩定 0.4 秒才記
+                guard abs(distance) < 1, new[0] > scroller.restInset, new[0] < 300 else { return }
+                settle?.cancel()
+                settle = Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    if !Task.isCancelled { scroller.restInset = max(scroller.restInset, new[0]) }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .tabReselected)) { note in
+                if let tab, note.object as? RootTab == tab { scroller.scrollToTop() }
+            }
+    }
+}
+
+extension View {
+    func inkPage(_ scroller: ListScroller, tab: RootTab?) -> some View {
+        modifier(InkPage(scroller: scroller, tab: tab))
+    }
+}
+
+/// 放在捲動內容的背景裡：往上找到包住它的捲動區，記下來
 struct ScrollViewFinder: UIViewRepresentable {
     let scroller: ListScroller
 

@@ -29,6 +29,15 @@ nonisolated struct Notice: Codable, Identifiable, Hashable {
 
     var id: String { url }
 
+    /// 校網原文的網址；比賽展示版的公告是虛構的，沒有原文
+    var webURL: URL? {
+        #if CONTEST
+        nil
+        #else
+        URL(string: url)
+        #endif
+    }
+
     /// 顯示用的標籤，主題前面加 #，例如 ["教務", "#考試"]
     var tags: [String] { categories + topics.map { "#\($0)" } }
 
@@ -57,6 +66,20 @@ nonisolated struct Notice: Codable, Identifiable, Hashable {
             let parts = date.prefix(10).split(separator: "-").compactMap { Int($0) }
             return parts.count == 3 ? "\(parts[1])/\(parts[2])" : ""
         }
+    }
+
+    /// 哪一天公布的，例如 "2026-11-16"（台灣時間），時間軸分組用
+    var day: String { String(date.prefix(10)) }
+
+    /// 一天的標題：「今天」「昨天」「11月16日」
+    @MainActor static func dayLabel(_ day: String) -> String {
+        guard let date = parseDate(day + " 00:00") else { return day }
+        let days = taipei.dateComponents([.day], from: date, to: taipei.startOfDay(for: .now)).day
+        if days == 0 { return L("今天", "Today") }
+        if days == 1 { return L("昨天", "Yesterday") }
+        var style = Date.FormatStyle(locale: Locale(identifier: AppSettings.shared.isEnglish ? "en_US" : "zh_TW")).month().day()
+        style.timeZone = taipei.timeZone
+        return date.formatted(style)
     }
 
     /// 內頁的完整日期，例如「2026年11月17日 星期二 14:30」

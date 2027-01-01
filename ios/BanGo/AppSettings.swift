@@ -2,7 +2,7 @@
 //   - 設定存在 UserDefaults，改了整個 App 馬上跟著變（@Observable）
 //   - 字體同時換英文和中文：圓體配 SF Rounded、宋體配 New York。中文字型是 iOS 內建、用到才下載，
 //     還沒下載好（或沒網路）時先用蘋方，不會壞掉
-//   - 顏色：主色＋用主色的色相調出來的紙張底色。預設是「校板」：青綠色配米白紙
+//   - 顏色：主色＋用主色的色相調出來的頁底和卡片。預設是「校板」：青綠色配米白紙
 
 import SwiftUI
 import UIKit
@@ -21,17 +21,52 @@ final class AppSettings {
     var themeID: String { didSet { defaults.set(themeID, forKey: "themeID") } }
     /// School.all 裡的 id：看哪一間學校的公告
     var schoolID: String { didSet { defaults.set(schoolID, forKey: "schoolID") } }
+    /// 外觀：0 跟隨系統、1 淺色、2 深色（跟捲字一樣）
+    var appearance: Int { didSet { defaults.set(appearance, forKey: "appearance"); applyAppearance() } }
+
+    /// 直接設在視窗上：preferredColorScheme 從深色換回 nil（跟隨系統）時，開著的 sheet 不會變回來
+    func applyAppearance() {
+        guard !Demo.isOn else { return }
+        let style: UIUserInterfaceStyle = appearance == 1 ? .light : appearance == 2 ? .dark : .unspecified
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.overrideUserInterfaceStyle = style }
+        }
+    }
+    var haptics: Bool { didSet { defaults.set(haptics, forKey: "haptics") } }
+    /// 第一次打開的設定（學校、年級、外觀）走完了沒。舊版升上來的也要走一次
+    var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }
+    /// 學校是使用者自己選過的，不是預設的附中：選單上才標出來
+    var schoolSaved: Bool {
+        // schoolID 沒放進 register(defaults:)，讀得到就是真的存過
+        defaults.object(forKey: "schoolID") != nil
+    }
+    /// 還要先走第一次打開的設定（展示模式、比賽版不跳）
+    var needsOnboarding: Bool {
+        #if CONTEST
+        false
+        #else
+        !onboarded && !Demo.isOn
+        #endif
+    }
 
     var isEnglish: Bool { language == "en" }
     var theme: AppTheme { AppTheme.all.first { $0.id == themeID } ?? AppTheme.all[0] }
-    var school: School { School.all.first { $0.id == schoolID } ?? School.all[0] }
+    var school: School {
+        if schoolID == School.none.id { return .none }  // 明確處理，不然會退回附中
+        return School.all.first { $0.id == schoolID } ?? School.all[0]
+    }
 
     private init() {
-        defaults.register(defaults: ["language": "zh", "fontStyle": 0, "themeID": "classic", "schoolID": "hsnu"])
+        defaults.register(defaults: ["language": "zh", "fontStyle": 0, "themeID": "phoenix"])
         language = defaults.string(forKey: "language") ?? "zh"
         fontStyle = defaults.integer(forKey: "fontStyle")
-        themeID = defaults.string(forKey: "themeID") ?? "classic"
+        // 舊版的預設「校板」青綠色拿掉了，顏色跟捲字一樣，選過它的人換成鳳凰紅
+        let savedTheme = defaults.string(forKey: "themeID") ?? "phoenix"
+        themeID = ["classic": "phoenix", "sky": "action"][savedTheme] ?? savedTheme  // 天空藍的 id 也跟捲字一樣
         schoolID = defaults.string(forKey: "schoolID") ?? "hsnu"
+        onboarded = defaults.bool(forKey: "onboarded")
+        appearance = defaults.integer(forKey: "appearance")
+        haptics = defaults.object(forKey: "haptics") as? Bool ?? true
     }
 }
 
@@ -43,6 +78,9 @@ nonisolated struct School: Identifiable, Hashable, Sendable {
     /// 公告資料檔，相對於 GitHub 上的 scraper/data/
     let dataPath: String
 
+    #if CONTEST
+    static let all = [Showcase.school]
+    #else
     static let all = [
         School(id: "hsnu", name: "師大附中", englishName: "HSNU", dataPath: "notices.json"),
         School(id: "ck", name: "建國中學", englishName: "Chien Kuo", dataPath: "ck/notices.json"),
@@ -50,6 +88,18 @@ nonisolated struct School: Identifiable, Hashable, Sendable {
         School(id: "cksh", name: "成功高中", englishName: "Cheng Kung", dataPath: "cksh/notices.json"),
         School(id: "csghs", name: "中山女高", englishName: "Zhongshan Girls", dataPath: "csghs/notices.json"),
     ]
+    #endif
+
+    /// 「沒有學校」：沒有公告、行事曆、停課消息，作業、課表、讀書計畫照常用
+    static let none = School(id: "none", name: "沒有學校", englishName: "No School", dataPath: "")
+    /// 選單上的選項：五間學校，再加「沒有學校」
+    #if CONTEST
+    static let choices = all
+    #else
+    static let choices = all + [none]
+    #endif
+    /// 有沒有學校的資料可以抓
+    var hasData: Bool { id != School.none.id }
 
     var dataURL: URL {
         URL(string: "https://raw.githubusercontent.com/HowWeiChi-app/BanGo/main/scraper/data/")!.appending(path: dataPath)
@@ -99,42 +149,48 @@ struct AppTheme: Identifiable, Hashable {
     let name: String
     let englishName: String
     let accentHex: UInt32
+    let paperHex: UInt32
 
     @MainActor var displayName: String { L(name, englishName) }
 
-    /// 主色。深色模式往白色調亮一點，在深色紙上才看得清楚（跟 JuanGo 一樣）
+    /// 深色模式把主色往白色提亮的比例（跟 JuanGo 一樣）：每個主題在深色卡片上都有 4.5:1 的對比
+    private var darkLift: CGFloat { id == "amber" ? 0.38 : (id == "graphite" ? 0.55 : 0.46) }
+
+    /// 主色。深色模式往白色調亮，在深色紙上才看得清楚
     var accent: Color {
         let base = RGB(hex: accentHex)
-        return Color(UIColor { $0.userInterfaceStyle == .dark ? base.mix(.white, 0.38).ui : base.ui })
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? base.mix(.white, darkLift).ui : base.ui })
     }
 
-    /// 選顏色時色票上的紙張顏色：跟 App 實際的紙張一樣，深色模式是深色的
-    var swatch: Color {
-        let light = paperRGB(dark: false).ui, dark = paperRGB(dark: true).ui
-        return Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    /// 選顏色時色票上的紙張顏色（也是色條上的字色）：固定的淺色，深淺模式都一樣，跟捲字的 swatch 同一組值
+    var swatch: Color { Color(RGB(hex: paperHex).ui) }
+
+    /// 頁底：主題色相的淡淡一層。算法跟 JuanGo 的 AppTheme.background 一樣
+    func pageRGB(dark: Bool) -> RGB {
+        dark ? tone(0.30, 0.20) : tone(0.07, 0.975)
     }
 
-    /// 紙張底色。預設的「校板」是偏暖的米白、深色是帶一點冷的深灰；其他用主色的色相，淺色幾乎白、深色很深
-    func paperRGB(dark: Bool) -> RGB {
-        if id == "classic" {
-            return dark ? RGB(hex: 0x1A1C1D) : RGB(hex: 0xFAF8F3)
-        }
+    /// 卡片：同一個色相再深一階（JuanGo 的 AppTheme.section），淺色深色都是往深的走
+    func cardRGB(dark: Bool) -> RGB {
+        dark ? tone(0.30, 0.135) : tone(0.13, 0.915)
+    }
+
+    /// 主色的色相，指定飽和度和亮度。灰色系（石墨）的飽和度跟著變低，維持中性灰
+    private func tone(_ saturation: CGFloat, _ brightness: CGFloat) -> RGB {
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         RGB(hex: accentHex).ui.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
-        let k = min(1, s / 0.6)  // 灰色系（石墨）就是中性灰
-        let c = dark ? UIColor(hue: h, saturation: 0.25 * k, brightness: 0.125, alpha: 1)
-                     : UIColor(hue: h, saturation: 0.05 * k, brightness: 0.99, alpha: 1)
-        return RGB(c)
+        return RGB(UIColor(hue: h, saturation: saturation * min(1, s / 0.6), brightness: brightness, alpha: 1))
     }
 
     static let all: [AppTheme] = [
-        .init(id: "classic", name: "校板", englishName: "BanGo", accentHex: 0x128A8F),  // id 沿用舊的，選過的人不用重選
-        .init(id: "amber", name: "琥珀", englishName: "Amber", accentHex: 0xB0661A),
-        .init(id: "pine", name: "松針", englishName: "Pine", accentHex: 0x2F6B4F),
-        .init(id: "ink", name: "墨藍", englishName: "Ink", accentHex: 0x24407A),
-        .init(id: "plum", name: "梅子", englishName: "Plum", accentHex: 0x7A2C5C),
-        .init(id: "graphite", name: "石墨", englishName: "Graphite", accentHex: 0x3B3A38),
-        .init(id: "sky", name: "天空藍", englishName: "Sky", accentHex: 0x0066CC),
+        // 七種顏色和順序都跟捲字一樣
+        .init(id: "phoenix", name: "鳳凰紅", englishName: "Phoenix", accentHex: 0xA3162E, paperHex: 0xF8F2EA),
+        .init(id: "amber", name: "琥珀", englishName: "Amber", accentHex: 0x8E5010, paperHex: 0xF9F1E3),
+        .init(id: "pine", name: "松針", englishName: "Pine", accentHex: 0x2F6B4F, paperHex: 0xF1F3EA),
+        .init(id: "ink", name: "墨藍", englishName: "Ink", accentHex: 0x24407A, paperHex: 0xF1F1F0),
+        .init(id: "plum", name: "梅子", englishName: "Plum", accentHex: 0x7A2C5C, paperHex: 0xF7EFF0),
+        .init(id: "graphite", name: "石墨", englishName: "Graphite", accentHex: 0x3B3A38, paperHex: 0xF4F2EE),
+        .init(id: "action", name: "天空藍", englishName: "Sky", accentHex: 0x0059B3, paperHex: 0xF5F5F7),
     ]
 }
 
@@ -163,7 +219,7 @@ struct RGB: Hashable {
 
 /// 一組顏色的所有深淺。每種顏色只建一次：每次都新建動態顏色的話，SwiftUI 會以為顏色變了，整頁重畫
 @MainActor struct Palette {
-    let paper, paperChip, cardFill, edgeDark, grooveLight, cardHighlight, edgeShadow, pageRim, brand: Color
+    let paper, paperChip, cardFill, pageRim, brand: Color
     /// 來源頭像的顏色：每個來源固定一個色相，飽和度、亮度跟著主題（SourceStyle.color 用）
     let sources: [Color]
 
@@ -181,18 +237,12 @@ struct RGB: Hashable {
         func dynamic(light: UIColor, dark: UIColor) -> Color {
             Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
         }
-        let darkPaper = theme.paperRGB(dark: true), lightPaper = theme.paperRGB(dark: false)
-        // 深色模式的各種深淺都從紙張顏色算，每個主題用同一套比例
-        paper = dynamic(light: lightPaper.ui, dark: darkPaper.ui)
-        paperChip = dynamic(light: lightPaper.mix(.black, 0.11).ui, dark: darkPaper.mix(.white, 0.09).ui)
-        cardFill = dynamic(light: lightPaper.mix(.black, 0.07).ui, dark: darkPaper.mix(.white, 0.058).ui)
-        edgeDark = dynamic(light: UIColor(white: 0, alpha: 0.09), dark: darkPaper.mix(.black, 0.35).ui)
-        grooveLight = dynamic(light: UIColor(white: 1, alpha: 0.75), dark: darkPaper.mix(.white, 0.072).ui)
-        let highlight = darkPaper.mix(.white, 0.152).ui
-        cardHighlight = dynamic(light: UIColor(white: 1, alpha: 0.9), dark: highlight)
-        edgeShadow = dynamic(light: UIColor(white: 0, alpha: 0.15), dark: darkPaper.mix(.black, 0.77).ui)
+        let lightCard = theme.cardRGB(dark: false), darkCard = theme.cardRGB(dark: true)
+        paper = dynamic(light: theme.pageRGB(dark: false).ui, dark: theme.pageRGB(dark: true).ui)
+        cardFill = dynamic(light: lightCard.ui, dark: darkCard.ui)
+        paperChip = dynamic(light: lightCard.mix(.black, 0.07).ui, dark: darkCard.mix(.white, 0.09).ui)
         // 換頁時移動中那頁外圈的邊：深色是亮邊；淺色是暗色的邊
-        pageRim = dynamic(light: UIColor(white: 0, alpha: 0.12), dark: highlight)
+        pageRim = dynamic(light: UIColor(white: 0, alpha: 0.12), dark: theme.pageRGB(dark: true).mix(.white, 0.152).ui)
         brand = theme.accent
 
         // 來源的顏色：每個來源的色相固定（不管哪個主題，重要公告都是橘紅、學生都是藍…），容易分辨；
@@ -202,7 +252,7 @@ struct RGB: Hashable {
             .getHue(&h, saturation: &sat, brightness: &bri, alpha: &alpha)
         let gray = sat < 0.15  // 石墨：主色幾乎是灰的
         let lightS = gray ? 0.24 : min(0.8, max(0.4, sat))
-        let lightB = gray ? 0.5 : min(0.82, max(0.5, bri))
+        let lightB = gray ? 0.5 : min(0.56, max(0.45, bri))  // 圖示畫在有顏色的卡片上，太亮會看不清楚
         // 深色模式：亮一點、彩度降一點，在深色紙上才看得清楚又不刺眼
         let darkS = lightS * 0.8, darkB = max(lightB, gray ? 0.72 : 0.85)
         // 橘紅、藍、綠、紫、金：色相彼此至少差 36°

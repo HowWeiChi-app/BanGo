@@ -1,5 +1,5 @@
 // 公告內頁，照 iPhone 版 NoticeDetailView：
-// 來源、大標題、日期、分類（點了跳到那一類）、圖片、內文（網址變成連結）、[原文]，
+// 大標題、日期、分類（點了跳到那一類）、細線，下面一段一段的小標題加卡片：內文（網址變成連結），
 // 最後是校網內頁的附件（PDF 每一頁直接放上來）和參考網站。
 // 左上角返回時間軸；右上角打開原文、分享。往左滑換到上面那則、往右滑回時間軸由 PageStack 處理。
 
@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'app_scope.dart';
 import 'extras.dart';
 import 'images.dart';
+import 'ink.dart';
 import 'models.dart';
 import 'settings.dart';
 import 'store.dart';
@@ -25,16 +26,6 @@ class ArticlePage extends StatefulWidget {
 
 class _ArticlePageState extends State<ArticlePage> {
   final _scroll = ScrollController();
-  bool _scrolled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      final s = _scroll.offset > 1;
-      if (s != _scrolled) setState(() => _scrolled = s);
-    });
-  }
 
   @override
   void dispose() {
@@ -47,42 +38,36 @@ class _ArticlePageState extends State<ArticlePage> {
     final router = AppScope.of(context).router;
     final notice = widget.notice;
     final url = Uri.tryParse(notice.url);
-    return Paper(
-      child: Stack(children: [
-        SelectionArea(
-          child: SingleChildScrollView(
-            controller: _scroll,
-            padding: EdgeInsets.fromLTRB(22, MediaQuery.paddingOf(context).top + TopBar.height + 8, 22,
-                40 + MediaQuery.paddingOf(context).bottom),
-            child: _ArticleBody(notice: notice),
-          ),
-        ),
-        TopBar(
-          solid: _scrolled,
-          leading: GlassPill(circle: true, child: PillButton(icon: Icons.arrow_back_ios_new, label: L('返回', 'Back'), onTap: router.back)),
-          trailing: url == null
-              ? null
-              : GlassPill(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    PillButton(icon: Icons.explore_outlined, label: L('閱讀原文', 'Open Original'), onTap: () => openWeb(notice.url)),
-                    Builder(
-                      builder: (context) => PillButton(
-                        icon: Icons.ios_share,
-                        label: L('分享', 'Share'),
-                        onTap: () {
-                          final box = context.findRenderObject() as RenderBox?;
-                          SharePlus.instance.share(ShareParams(
-                            uri: url,
-                            subject: notice.title,
-                            sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-                          ));
-                        },
-                      ),
-                    ),
-                  ]),
+    return SelectionArea(
+      child: InkPage(
+        controller: _scroll,
+        leading: CircleButton(icon: Icons.arrow_back_ios_new, label: L('返回', 'Back'), onTap: router.back),
+        trailing: url == null
+            ? null
+            : BarCapsule(children: [
+                BarIcon(icon: Icons.explore_outlined, label: L('閱讀原文', 'Open Original'), onTap: () => openWeb(notice.url)),
+                Builder(
+                  builder: (context) => BarIcon(
+                    icon: Icons.ios_share,
+                    label: L('分享', 'Share'),
+                    onTap: () {
+                      final box = context.findRenderObject() as RenderBox?;
+                      SharePlus.instance.share(ShareParams(
+                        uri: url,
+                        subject: notice.title,
+                        sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+                      ));
+                    },
+                  ),
                 ),
-        ),
-      ]),
+              ]),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(pageX, 14, pageX, 0),
+            sliver: SliverToBoxAdapter(child: _ArticleBody(notice: notice)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -96,23 +81,16 @@ class _ArticleBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final router = AppScope.of(context, listen: false).router;
-    final host = Uri.tryParse(notice.url)?.host ?? '';
     final meta = [AppSettings.shared.school.displayName, TagName.display(SourceStyle.name(notice.source)), notice.dept]
         .where((s) => s.isNotEmpty)
         .join(' · ');
     final paragraphs = notice.content.split('\n').where((s) => s.trim().isNotEmpty).toList();
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        SourceAvatar(source: notice.source, size: 34),
-        const SizedBox(width: 10),
-        Flexible(child: Text(host, style: AppText.headline.copyWith(color: p.ink))),
-      ]),
-      const SizedBox(height: 14),
-      Text(notice.title, style: AppText.largeTitle.copyWith(color: notice.isUrgent ? Colors.red : p.ink)),
-      const SizedBox(height: 8),
+      Text(notice.title, style: AppText.title.copyWith(color: notice.isUrgent ? p.urgent : p.ink)),
+      const SizedBox(height: 10),
       DefaultTextStyle.merge(
-        style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, color: p.inkSecondary),
+        style: AppText.subheadline.copyWith(color: p.inkSecondary),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(notice.longDate),
           const SizedBox(height: 2),
@@ -120,38 +98,29 @@ class _ArticleBody extends StatelessWidget {
         ]),
       ),
       if (notice.tags.isNotEmpty) ...[
-        const SizedBox(height: 24),
-        for (final tag in notice.tags)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Semantics(
+        const SizedBox(height: 10),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final tag in notice.tags)
+            Semantics(
               button: true,
-              hint: L('打開這一類的公告', 'Show notices in this category'),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: TapFade(
                 // tags 裡主題前面有 #，篩選用的名稱不含 #
                 onTap: () => router.jump(NoticeFilter.tag(tag.startsWith('#') ? tag.substring(1) : tag)),
-                child: Row(children: [
-                  Container(width: 6, height: 6, decoration: BoxDecoration(color: p.brand, shape: BoxShape.circle)),
-                  const SizedBox(width: 12),
-                  Text(TagName.displayTag(tag), style: AppText.headline.copyWith(color: p.brand)),
-                ]),
+                child: DetailTag(TagName.displayTag(tag)),
               ),
             ),
-          ),
+        ]),
       ],
-      if (notice.imageUri != null) ...[
-        const SizedBox(height: 24),
-        NoticeImage(url: notice.imageUri!),
+      const SizedBox(height: 14),
+      const InkDivider(),
+      if (paragraphs.isNotEmpty || notice.imageUri != null) ...[
+        const SizedBox(height: 22),
+        ArticleSection(title: L('內文', 'Notice'), children: [
+          if (notice.imageUri != null) NoticeImage(url: notice.imageUri!),
+          for (final (i, paragraph) in paragraphs.indexed)
+            Padding(padding: EdgeInsets.only(top: i > 0 || notice.imageUri != null ? 14 : 0), child: _LinkedText(paragraph)),
+        ]),
       ],
-      const SizedBox(height: 24),
-      for (final paragraph in paragraphs)
-        Padding(padding: const EdgeInsets.only(bottom: 14), child: _LinkedText(paragraph)),
-      // 「原文」連結用主色
-      GestureDetector(
-        onTap: () => openWeb(notice.url),
-        child: Text(L('[原文]', '[Original]'), style: AppText.body.copyWith(fontWeight: FontWeight.w600, color: p.brand)),
-      ),
       if (ExtrasParser.supports(notice.url)) NoticeExtras(pageUrl: notice.url),
     ]);
   }

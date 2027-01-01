@@ -3,11 +3,17 @@
 <!--
   其他設定（App 名稱、啟動畫面…）由 Xcode 自動產生，這裡只放它不會自動產生的：
   CADisableMinimumFrameDurationOnPhone：iPhone 的 App 預設最多 60Hz，打開才能用到 ProMotion 的 120Hz（捲動、動畫都會更順）。
+  NSCalendarsWriteOnlyAccessUsageDescription：代理人把待辦加進行事曆時，系統詢問視窗上的說明。
+  NSCameraUsageDescription：「拍黑板加作業」打開相機時，系統詢問視窗上的說明（沒有這個會直接閃退）。
   這個檔案故意放在 BanGo 資料夾外面，不然會被當成資源複製進 App 而編譯失敗。
 -->
 <plist version="1.0">
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>按下確認後，校板會把公告的截止日或活動加進行事曆。校板看不到你原本的行程。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>拍黑板上的作業，校板在手機上讀出作業和日期，照片不會存下來或上傳。</string>
 </dict>
 </plist>

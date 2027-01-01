@@ -1,5 +1,5 @@
 // App 的進入點：先讀設定和上次的公告，再顯示畫面（第一個畫面就是對的語言、顏色、資料）。
-// 畫面的排法照 iPhone 版：側邊欄 ｜ 時間軸 ｜ 內頁三層左右並排（PageStack），
+// 畫面的排法照 iPhone 版：分頁 ｜（分類時間軸）｜ 內頁左右並排（PageStack），
 // 上面再蓋放大圖片、長按選單、提示三層。
 
 import 'package:flutter/services.dart';
@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'app_scope.dart';
 import 'demo.dart';
+import 'homework.dart';
 import 'images.dart';
 import 'overlays.dart';
 import 'page_stack.dart';
@@ -19,9 +20,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   pdfrxFlutterInitialize();
   await AppSettings.shared.load();
+  await HomeworkStore.shared.load();
   final store = NoticeStore();
   await store.load();
-  runApp(NoticeApp(store: store, router: AppRouter()));
+  runApp(NoticeApp(store: store, router: AppRouter(tab: demoOn ? RootTab.values.asNameMap()[demoTab] ?? RootTab.mine : RootTab.mine)));
 }
 
 class NoticeApp extends StatefulWidget {
@@ -117,7 +119,7 @@ class _Home extends StatelessWidget {
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: Colors.transparent,
       ),
-      // 系統的返回（手勢或按鍵）：先關掉放大的圖、選單、搜尋，再一層一層回去；在側邊欄才離開 App
+      // 系統的返回（手勢或按鍵）：先關掉放大的圖、選單，再一層一層回去；在分頁那一層才離開 App
       child: PopScope(
         canPop: router.depth == 0 && router.zoomed == null && router.rowMenu == null,
         onPopInvokedWithResult: (didPop, _) {
@@ -126,13 +128,12 @@ class _Home extends StatelessWidget {
             router.zoom(null);
           } else if (router.rowMenu != null) {
             router.showRowMenu(null);
-          } else if (router.searching && router.depth == 1) {
-            router.setSearching(false);
           } else {
             router.back();
           }
         },
         child: const Scaffold(
+          resizeToAvoidBottomInset: false, // 鍵盤蓋上來時頁面不縮，InkPage 自己在最下面留空間
           body: Stack(children: [
             PageStack(),
             Positioned.fill(child: RowMenuLayer()),

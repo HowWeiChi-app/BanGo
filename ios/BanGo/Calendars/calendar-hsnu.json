@@ -1,0 +1,125 @@
+{
+ "terms": "115-1",
+ "source": "https://www.hs.ntnu.edu.tw/content?a=T0RESVRXcFZlazVFVlRKT1JHczk2VkZWUFZ6WjY1RWUwc0dWaW50ZWx5",
+ "updated": "2026-12-27",
+ "events": [
+  {
+   "date": "2026-12-29",
+   "title": "期末考",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2026-12-30"
+  },
+  {
+   "date": "2027-01-01",
+   "title": "元旦",
+   "kind": "off",
+   "grades": []
+  },
+  {
+   "date": "2027-01-06",
+   "title": "自主學習成果發表",
+   "kind": "event",
+   "grades": [
+    1
+   ]
+  },
+  {
+   "date": "2027-01-08",
+   "title": "年級週會",
+   "kind": "event",
+   "grades": [
+    1
+   ]
+  },
+  {
+   "date": "2027-01-18",
+   "title": "期末考",
+   "kind": "exam",
+   "grades": [
+    1,
+    2
+   ],
+   "end": "2027-01-20"
+  },
+  {
+   "date": "2027-01-20",
+   "title": "休業式、期末環境清潔日",
+   "kind": "event",
+   "grades": []
+  },
+  {
+   "date": "2027-01-21",
+   "title": "寒假",
+   "kind": "off",
+   "grades": [],
+   "end": "2027-02-10"
+  },
+  {
+   "date": "2027-01-22",
+   "title": "學科能力測驗",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2027-01-24"
+  },
+  {
+   "date": "2027-01-26",
+   "title": "音樂術科考試（有報考的同學）",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2027-01-28"
+  },
+  {
+   "date": "2027-01-27",
+   "title": "全校補考",
+   "kind": "exam",
+   "grades": [],
+   "end": "2027-01-28"
+  },
+  {
+   "date": "2027-01-29",
+   "title": "美術術科考試（有報考的同學）",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2027-01-30"
+  },
+  {
+   "date": "2027-01-29",
+   "title": "體育術科考試（有報考的同學）",
+   "kind": "exam",
+   "grades": [
+    3
+   ],
+   "end": "2027-01-31"
+  },
+  {
+   "date": "2027-02-01",
+   "title": "參加術科考試同學的補考",
+   "kind": "exam",
+   "grades": [
+    3
+   ]
+  },
+  {
+   "date": "2027-02-04",
+   "title": "春節",
+   "kind": "off",
+   "grades": [],
+   "end": "2027-02-10"
+  },
+  {
+   "date": "2027-02-11",
+   "title": "開學日",
+   "kind": "event",
+   "grades": []
+  }
+ ]
+}

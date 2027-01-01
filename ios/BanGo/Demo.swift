@@ -16,8 +16,18 @@ enum Demo {
 
     static var isDark: Bool { isOn && ProcessInfo.processInfo.environment["BANGO_DARK"] != nil }
 
+    /// 一開始停在哪個分頁：mine、browse、agent、todo、settings
+    static var tab: RootTab? {
+        isOn ? ProcessInfo.processInfo.environment["BANGO_TAB"].flatMap(RootTab.init) : nil
+    }
+
     /// 一開始就打開標題以這段文字開頭的公告
     static var openTitle: String? {
         isOn ? ProcessInfo.processInfo.environment["BANGO_OPEN"] : nil
+    }
+
+    /// 在代理人分頁一開始就問的問題
+    static var question: String? {
+        isOn ? ProcessInfo.processInfo.environment["BANGO_ASK"] : nil
     }
 }

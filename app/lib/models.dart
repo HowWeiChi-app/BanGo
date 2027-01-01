@@ -79,6 +79,20 @@ class Notice {
     return parts.length == 3 ? '${int.parse(parts[1])}/${int.parse(parts[2])}' : '';
   }
 
+  /// 哪一天公布的，例如 "2026-11-16"（台灣時間），時間軸分組用
+  String get day => date.length >= 10 ? date.substring(0, 10) : date;
+
+  /// 一天的標題：「今天」「昨天」「11月16日」
+  static String dayLabel(String day, [DateTime? now]) {
+    final d = DateTime.tryParse('${day}T00:00:00Z');
+    if (d == null) return day;
+    final t = (now ?? DateTime.now()).toUtc().add(const Duration(hours: 8)); // 台灣時間
+    final days = DateTime.utc(t.year, t.month, t.day).difference(d).inDays;
+    if (days == 0) return L('今天', 'Today');
+    if (days == 1) return L('昨天', 'Yesterday');
+    return L('${d.month}月${d.day}日', '${_months[d.month - 1].substring(0, 3)} ${d.day}');
+  }
+
   static const _weekdays = ['一', '二', '三', '四', '五', '六', '日'];
   static const _weekdaysEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   static const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
