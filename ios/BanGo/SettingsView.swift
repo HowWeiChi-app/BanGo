@@ -347,7 +347,7 @@ struct SettingsSubpage: View {
                                          "Free to use, change and share, but not for commercial use. Notice content belongs to each school.")) {
                         row(L("授權條款", "License"), "PolyForm Noncommercial 1.0.0")
                         Divider()
-                        row(L("著作權", "Copyright"), "© 2026 HowWeiChi")
+                        row(L("著作權", "Copyright"), "© 2026–2027 HowWeiChi")
                     }
                     #if !CONTEST
                     SectionBox {
